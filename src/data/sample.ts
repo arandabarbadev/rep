@@ -1,0 +1,292 @@
+import type { Routine, SessionDetail } from '@/types';
+
+// Datos de muestra de la Fase 1: la app es estructura + navegación + tema.
+// La fase 2 sustituye esta fuente por SQLite y la biblioteca real.
+
+const DIAS = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
+const MESES = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+
+/** Fecha de hoy en la voz del mundo: «VIE 5 DIC». */
+export function formatToday(d = new Date()): string {
+  return `${DIAS[d.getDay()]} ${d.getDate()} ${MESES[d.getMonth()]}`;
+}
+
+/** Millares a la española: 4240 → «4.240». Sin Intl, sin sorpresas de Hermes. */
+export function formatThousands(n: number): string {
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+export const sampleRoutines: Routine[] = [
+  {
+    id: 'tren-superior-a',
+    name: 'Tren superior — A',
+    lastUsed: 'HACE 3 DÍAS',
+    exercises: [
+      {
+        id: 'press-banca',
+        name: 'Press de banca',
+        type: 'fuerza',
+        equipment: 'BARRA',
+        plan: 'BARRA · 4 × 8 · DESCANSO 90 S',
+        setsTarget: 4,
+        setLog: '60 KG × 8',
+        restSec: 90,
+        lastResult: '57,5 KG × 8',
+        record: '62,5 KG × 5',
+        historyHeights: [10, 14, 8, 16, 12, 20, 9, 13],
+      },
+      {
+        id: 'remo-barra',
+        name: 'Remo con barra',
+        type: 'fuerza',
+        equipment: 'BARRA',
+        plan: 'BARRA · 4 × 8 · DESCANSO 90 S',
+        setsTarget: 4,
+        setLog: '65 KG × 8',
+        restSec: 90,
+        lastResult: '60 KG × 8',
+        record: '70 KG × 6',
+        historyHeights: [12, 9, 14, 11, 16, 10, 18, 15],
+      },
+      {
+        id: 'press-militar',
+        name: 'Press militar',
+        type: 'fuerza',
+        equipment: 'BARRA',
+        plan: 'BARRA · 3 × 8 · DESCANSO 120 S',
+        setsTarget: 3,
+        setLog: '40 KG × 8',
+        restSec: 120,
+        lastResult: '35 KG × 8',
+        record: '42,5 KG × 6',
+        historyHeights: [8, 11, 9, 13, 10, 15, 12, 16],
+      },
+      {
+        id: 'dominadas',
+        name: 'Dominadas',
+        type: 'calistenia',
+        equipment: null,
+        plan: 'PESO CORPORAL · 4 × 6 · DESCANSO 120 S',
+        setsTarget: 4,
+        setLog: '× 6',
+        restSec: 120,
+        lastResult: '× 5',
+        record: '× 8 (+10 KG)',
+        historyHeights: [9, 12, 10, 14, 11, 16, 13, 18],
+      },
+      {
+        id: 'plancha',
+        name: 'Plancha',
+        type: 'movilidad',
+        equipment: null,
+        plan: 'PESO CORPORAL · 3 × 45 SEG · DESCANSO 60 S',
+        setsTarget: 3,
+        setLog: '45 SEG',
+        restSec: 60,
+        lastResult: '40 SEG',
+        record: '60 SEG',
+        historyHeights: [10, 12, 14, 11, 13, 16, 15, 18],
+      },
+    ],
+  },
+  {
+    id: 'pierna-b',
+    name: 'Pierna — B',
+    lastUsed: 'HACE 5 DÍAS',
+    exercises: [
+      {
+        id: 'sentadilla',
+        name: 'Sentadilla',
+        type: 'fuerza',
+        equipment: 'BARRA',
+        plan: 'BARRA · 4 × 6 · DESCANSO 150 S',
+        setsTarget: 4,
+        setLog: '90 KG × 6',
+        restSec: 150,
+        lastResult: '85 KG × 6',
+        record: '95 KG × 5',
+        historyHeights: [11, 13, 10, 15, 12, 17, 14, 19],
+      },
+      {
+        id: 'prensa',
+        name: 'Prensa',
+        type: 'fuerza',
+        equipment: 'MAQUINA',
+        plan: 'MÁQUINA · 3 × 10 · DESCANSO 120 S',
+        setsTarget: 3,
+        setLog: '180 KG × 10',
+        restSec: 120,
+        lastResult: '170 KG × 10',
+        record: '190 KG × 8',
+        historyHeights: [9, 12, 11, 14, 13, 16, 15, 17],
+      },
+      {
+        id: 'curl-femoral',
+        name: 'Curl femoral',
+        type: 'fuerza',
+        equipment: 'MAQUINA',
+        plan: 'MÁQUINA · 3 × 12 · DESCANSO 90 S',
+        setsTarget: 3,
+        setLog: '45 KG × 12',
+        restSec: 90,
+        lastResult: '42,5 KG × 12',
+        record: '50 KG × 10',
+        historyHeights: [8, 10, 12, 9, 13, 11, 15, 14],
+      },
+      {
+        id: 'gemelos',
+        name: 'Gemelos',
+        type: 'fuerza',
+        equipment: 'MAQUINA',
+        plan: 'MÁQUINA · 4 × 15 · DESCANSO 60 S',
+        setsTarget: 4,
+        setLog: '60 KG × 15',
+        restSec: 60,
+        lastResult: '55 KG × 15',
+        record: '65 KG × 12',
+        historyHeights: [10, 9, 12, 11, 14, 13, 16, 15],
+      },
+    ],
+  },
+  {
+    id: 'saco-cardio',
+    name: 'Saco + cardio',
+    lastUsed: 'HACE 1 SEMANA',
+    exercises: [
+      {
+        id: 'saco',
+        name: 'Golpeo al saco',
+        type: 'combate',
+        equipment: 'SACO',
+        plan: 'SACO · 5 RONDAS × 3 MIN · DESCANSO 60 S',
+        setsTarget: 5,
+        setLog: '3 MIN',
+        restSec: 60,
+        lastResult: '5 RONDAS × 3 MIN',
+        record: '190 GOLPES / RONDA',
+        historyHeights: [12, 10, 14, 13, 16, 15, 18, 17],
+      },
+      {
+        id: 'sombra',
+        name: 'Sombra',
+        type: 'combate',
+        equipment: null,
+        plan: 'PESO CORPORAL · 3 RONDAS × 3 MIN · DESCANSO 60 S',
+        setsTarget: 3,
+        setLog: '3 MIN',
+        restSec: 60,
+        lastResult: '3 RONDAS × 3 MIN',
+        record: '3 RONDAS × 4 MIN',
+        historyHeights: [9, 11, 10, 13, 12, 15, 14, 16],
+      },
+      {
+        id: 'cuerda',
+        name: 'Cuerda',
+        type: 'combate',
+        equipment: 'CUERDA',
+        plan: 'CUERDA · 3 × 3 MIN · DESCANSO 60 S',
+        setsTarget: 3,
+        setLog: '3 MIN',
+        restSec: 60,
+        lastResult: '3 × 2 MIN',
+        record: '3 × 4 MIN',
+        historyHeights: [8, 10, 12, 11, 13, 14, 15, 16],
+      },
+      {
+        id: 'correr',
+        name: 'Correr',
+        type: 'cardio',
+        equipment: 'CINTA',
+        plan: 'CINTA · 30 MIN · RITMO 5:10 /KM',
+        setsTarget: 1,
+        setLog: '30 MIN',
+        restSec: 0,
+        lastResult: '28 MIN · 5,4 KM',
+        record: '10 KM · 48:20',
+        historyHeights: [10, 12, 11, 14, 13, 16, 15, 18],
+      },
+    ],
+  },
+];
+
+export const sampleSessions: SessionDetail[] = [
+  {
+    id: 's-2026-12-03',
+    date: 'MIÉ 3 DIC',
+    routineName: 'Tren superior — A',
+    durationMin: 52,
+    volumeKg: 4240,
+    exercises: [
+      {
+        name: 'Press de banca',
+        type: 'fuerza',
+        logs: ['60 KG × 8', '60 KG × 8', '62,5 KG × 6', '62,5 KG × 6'],
+      },
+      {
+        name: 'Remo con barra',
+        type: 'fuerza',
+        logs: ['65 KG × 8', '65 KG × 8', '65 KG × 8', '70 KG × 6'],
+      },
+      {
+        name: 'Press militar',
+        type: 'fuerza',
+        logs: ['40 KG × 8', '40 KG × 8', '42,5 KG × 6'],
+      },
+      {
+        name: 'Dominadas',
+        type: 'calistenia',
+        logs: ['× 6', '× 6', '× 5', '× 5'],
+      },
+      {
+        name: 'Plancha',
+        type: 'movilidad',
+        logs: ['45 SEG', '45 SEG', '50 SEG'],
+      },
+    ],
+    note: 'Buen punto en banca; subir 2,5 kg la próxima.',
+  },
+  {
+    id: 's-2026-12-01',
+    date: 'LUN 1 DIC',
+    routineName: 'Pierna — B',
+    durationMin: 47,
+    volumeKg: 6820,
+    exercises: [
+      {
+        name: 'Sentadilla',
+        type: 'fuerza',
+        logs: ['90 KG × 6', '90 KG × 6', '92,5 KG × 5', '92,5 KG × 5'],
+      },
+      {
+        name: 'Prensa',
+        type: 'fuerza',
+        logs: ['180 KG × 10', '180 KG × 10', '185 KG × 8'],
+      },
+      {
+        name: 'Curl femoral',
+        type: 'fuerza',
+        logs: ['45 KG × 12', '45 KG × 12', '47,5 KG × 10'],
+      },
+      {
+        name: 'Gemelos',
+        type: 'fuerza',
+        logs: ['60 KG × 15', '60 KG × 15', '60 KG × 15', '62,5 KG × 12'],
+      },
+    ],
+    note: null,
+  },
+  {
+    id: 's-2026-11-29',
+    date: 'SÁB 29 NOV',
+    routineName: 'Saco + cardio',
+    durationMin: 38,
+    volumeKg: null,
+    exercises: [
+      { name: 'Golpeo al saco', type: 'combate', logs: ['3 MIN × 5 RONDAS'] },
+      { name: 'Sombra', type: 'combate', logs: ['3 MIN × 3 RONDAS'] },
+      { name: 'Cuerda', type: 'combate', logs: ['3 MIN × 3'] },
+      { name: 'Correr', type: 'cardio', logs: ['30 MIN · 5,6 KM'] },
+    ],
+    note: 'Duro el saco tras la cuerda; mantener trabajo de pierna.',
+  },
+];

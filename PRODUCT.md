@@ -35,6 +35,8 @@ Un registro de entrenamiento que no pelea con la música: avisos del temporizado
 - Modelo de datos común: cada entidad con id UUID, createdAt, updatedAt y deletedAt (borrado lógico) para poder sincronizar después.
 - El tipo de ejercicio decide qué se registra: fuerza/calistenia (peso, repeticiones, RPE opcional), cardio (duración, distancia opcional, ritmo calculado), combate (rondas, duración de ronda, descanso entre rondas), movilidad (duración).
 - Marcar una serie como hecha inicia el descanso automáticamente; el temporizador es configurable por ejercicio con +15s/-15s y funciona en segundo plano.
+- Sesión suelta (decisión del autor en el shape de la Fase 1, 2026-12-05): además de empezar desde una rutina, se puede empezar una sesión vacía y añadir ejercicios al vuelo desde la biblioteca.
+- Navegación en sesión activa (shape, Fase 1): un ejercicio a la vez con una tira compacta arriba para saltar entre ellos; la pestaña Sesión sin entrenamiento en curso es «elegir y empezar» (última rutina destacada, EMPEZAR en un toque, sesión suelta como acción secundaria).
 - Nunca pausar el audio de terceros (Spotify u otro). Probar el temporizador con Spotify sonando en un móvil real.
 - El usuario puede crear ejercicios propios y elegir su tipo de registro; buscador y filtros por tipo, grupo muscular y equipamiento.
 - Firebase (fase 7, opcional): Auth email/contraseña, reglas de Firestore que limitan cada usuario a /users/{uid}/, conflicto: gana el updatedAt más reciente, nunca bloquear la UI esperando a Firebase. Google Sign-In queda como mejora posterior (requiere build de desarrollo nativa) y solo se hace si el autor lo pide.

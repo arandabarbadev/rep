@@ -1,0 +1,83 @@
+import { useEffect } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import {
+  Oswald_500Medium,
+  Oswald_600SemiBold,
+  Oswald_700Bold,
+  useFonts,
+} from '@expo-google-fonts/oswald';
+import {
+  IBMPlexMono_400Regular,
+  IBMPlexMono_500Medium,
+  IBMPlexMono_600SemiBold,
+  IBMPlexMono_700Bold,
+  useFonts as usePlexFonts,
+} from '@expo-google-fonts/ibm-plex-mono';
+
+import { colors, fonts } from '@/theme';
+
+SplashScreen.preventAutoHideAsync();
+
+// Cabecera nativa de las pantallas de detalle: negro de producción, título en placa Oswald.
+const detailHeader = {
+  headerShown: true,
+  headerStyle: {
+    backgroundColor: colors.ground,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.hairline,
+  },
+  headerTintColor: colors.ink,
+  headerTitleStyle: {
+    fontFamily: fonts.plateMedium,
+    fontSize: 15,
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
+    color: colors.ink,
+  },
+  headerShadowVisible: false,
+  headerBackTitleVisible: false,
+} as const;
+
+export default function RootLayout() {
+  const [oswaldLoaded, oswaldError] = useFonts({
+    Oswald_500Medium,
+    Oswald_600SemiBold,
+    Oswald_700Bold,
+  });
+  const [plexLoaded, plexError] = usePlexFonts({
+    IBMPlexMono_400Regular,
+    IBMPlexMono_500Medium,
+    IBMPlexMono_600SemiBold,
+    IBMPlexMono_700Bold,
+  });
+  const ready = (oswaldLoaded && plexLoaded) || oswaldError !== null || plexError !== null;
+
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
+
+  if (!ready) return null;
+
+  return (
+    <View style={styles.root}>
+      <StatusBar style="light" />
+      <Stack screenOptions={{ headerShown: false, contentStyle: styles.content }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="rutina/[id]" options={detailHeader} />
+        <Stack.Screen name="sesion/[id]" options={detailHeader} />
+      </Stack>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+  content: {
+    backgroundColor: colors.ground,
+  },
+});

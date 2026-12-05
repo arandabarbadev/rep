@@ -113,3 +113,10 @@ Empieza solo con la Fase 0.
 - Repositorio GitHub «rep»: **público**.
 - Idioma de la app: **español**; los nombres de la biblioteca (free-exercise-db) se **traducen al español** en el JSON local y el nombre inglés queda como **alias de búsqueda**.
 - Plataformas en uso real: **Android e iPhone** (diseño adaptado a cada plataforma; reparto por APK en Android, Expo Go o build de desarrollo en iPhone).
+
+## Decisiones de la Fase 1 (shape, confirmadas por el autor el 2026-12-05)
+
+- Navegación en sesión activa: **un ejercicio a la vez**, con una tira compacta arriba para saltar a cualquier otro de la rutina.
+- Las sesiones nacen de rutinas y también **«sueltas»**: sesión vacía con ejercicios añadidos al vuelo desde la biblioteca (añadido al alcance con permiso explícito del autor).
+- Pestaña Sesión sin entrenamiento en curso: **«elegir y empezar»** — última rutina destacada, EMPEZAR en un toque y sesión suelta como secundaria; sin rutinas, el vacío enseña el mecanismo y manda a crear la primera.
+- **Fuentes autorizadas**: Oswald e IBM Plex Mono vía `@expo-google-fonts` (única dependencia nueva que el diseño añade al stack del pliego).

@@ -1,11 +1,14 @@
-# Node / Expo (fases siguientes)
+# dependencies
 node_modules/
+
+# Expo
 .expo/
 dist/
 web-build/
 expo-env.d.ts
 
-# EAS Build — credenciales y artefactos jamás en el repo
+# Native
+.kotlin/
 *.orig.*
 *.jks
 *.p8
@@ -13,17 +16,36 @@ expo-env.d.ts
 *.key
 *.mobileprovision
 
-# Secretos — la configuración de Firebase vive en variables de entorno (regla del pliego)
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files — la configuración de Firebase vive en variables de entorno, JAMÁS en el repo (regla del pliego)
 .env
 .env.*
+!.env.example
 
-# Impeccable: directorios de runtime se autoignoran; los artefactos duraderos
-# (PRODUCT.md, DESIGN.md, .impeccable/surfaces/, .impeccable/design.json) SÍ se commitean
+# typescript
+*.tsbuildinfo
+
+# generated native folders
+/ios
+/android
+
+# Impeccable: los artefactos duraderos (PRODUCT.md, DESIGN.md, .impeccable/surfaces/, .impeccable/design.json) SÍ se commitean;
+# estos directorios de runtime se autoignoran
 .impeccable/questions/
 .impeccable/mocks/
 .impeccable/review/
 .impeccable/config.local.json
 
 # SO
-.DS_Store
 Thumbs.db

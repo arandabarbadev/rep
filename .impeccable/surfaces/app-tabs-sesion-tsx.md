@@ -26,5 +26,12 @@ FORM: Candidato propio nº 3 de mi lista ordenada («La retransmisión»), asign
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
+## Shape outcomes (Fase 1, confirmadas 2026-12-05)
+- Bucle de la app: empezar → registrar → descansar → terminar. La pestaña Sesión es su centro: sin sesión en curso es «elegir y empezar» (última rutina destacada, EMPEZAR en un toque, sesión suelta como secundaria); con sesión en curso es la pantalla de arriba abajo.
+- En sesión: un ejercicio a la vez (el activo domina) con tira compacta arriba para saltar entre los de la rutina; el reloj de descanso domina INLINE al marcar serie y la lista de series sigue visible debajo.
+- Una pantalla = un foco; un solo plato blanco por pantalla (EMPEZAR / SIGUIENTE SERIE / MARCAR SERIE).
+- Estados de la superficie: sesión vacía sin rutinas (enseña el mecanismo y manda a crear la primera) · con rutinas (elegir y empezar) · en vivo (ejercicio a ejercicio) · descanso corriendo. Rangos: rutinas 1-8 ejercicios, series 1-8 por ejercicio, peso 0-300 kg con decimales, descanso 15-300 s.
+- Fase 1 = estructura, navegación, tema y las cuatro pestañas con datos de muestra estáticos y estado local de demostración; sin SQLite, sin temporizador real (segundo plano/háptica/notificación), sin biblioteca, sin Zustand — llegan con el estado real. Nada de botones muertos: lo que aún no funciona, no se pinta.
+
 ## Unresolved
-Fuentes Oswald e IBM Plex Mono: en Expo exigen paquetes de fuente (@expo-google-fonts) — pendiente del permiso de Rafa antes de instalar nada (regla del pliego). Unidades: kg por defecto hasta que exista Ajustes. El resto de pantallas (rutinas, historial, ajustes, biblioteca, sesión de combate/cardio con sus propios campos) hereda este mundo en sus fases; los tipos de ejercicio deciden los campos, no la piel.
+Fuentes Oswald e IBM Plex Mono autorizadas (2026-12-05) vía @expo-google-fonts. Unidades: kg por defecto hasta que exista Ajustes real. El resto de pantallas (biblioteca, sesión de combate/cardio con sus propios campos, edición de rutinas, detalle de historial completo) hereda este mundo en sus fases; los tipos de ejercicio deciden los campos, no la piel.

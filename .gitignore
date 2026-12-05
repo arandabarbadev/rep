@@ -1,0 +1,29 @@
+# Node / Expo (fases siguientes)
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# EAS Build — credenciales y artefactos jamás en el repo
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Secretos — la configuración de Firebase vive en variables de entorno (regla del pliego)
+.env
+.env.*
+
+# Impeccable: directorios de runtime se autoignoran; los artefactos duraderos
+# (PRODUCT.md, DESIGN.md, .impeccable/surfaces/, .impeccable/design.json) SÍ se commitean
+.impeccable/questions/
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/config.local.json
+
+# SO
+.DS_Store
+Thumbs.db

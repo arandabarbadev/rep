@@ -49,3 +49,6 @@ yarn-error.*
 
 # SO
 Thumbs.db
+
+# Artefacto de trabajo del traductor (se regenera con --report)
+scripts/source/review-names.txt

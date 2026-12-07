@@ -120,3 +120,8 @@ Empieza solo con la Fase 0.
 - Las sesiones nacen de rutinas y también **«sueltas»**: sesión vacía con ejercicios añadidos al vuelo desde la biblioteca (añadido al alcance con permiso explícito del autor).
 - Pestaña Sesión sin entrenamiento en curso: **«elegir y empezar»** — última rutina destacada, EMPEZAR en un toque y sesión suelta como secundaria; sin rutinas, el vacío enseña el mecanismo y manda a crear la primera.
 - **Fuentes autorizadas**: Oswald e IBM Plex Mono vía `@expo-google-fonts` (única dependencia nueva que el diseño añade al stack del pliego).
+
+## Decisiones de la Fase 2 (biblioteca, 2026-12-06)
+
+- **Idioma de los ejercicios**: el español de gimnasio conserva en inglés los términos que ya usa en inglés (press, curl, crunch, swing, pullover, hip thrust…); el resto del nombre va en español. El nombre inglés queda como alias de búsqueda. Confirmado por el autor tras revisar las 882 traducciones.
+- **Mapeo de categorías de free-exercise-db**: strength/powerlifting/strongman/olympic weightlifting → fuerza (y → calistenia cuando el equipamiento es «body only»); stretching → movilidad; cardio → cardio; plyometrics → cardio (acondicionamiento). Confirmado con los datos reales del dataset antes de mapear.

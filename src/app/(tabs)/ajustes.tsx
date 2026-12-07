@@ -1,17 +1,26 @@
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { useSQLiteContext } from 'expo-sqlite';
 
 import { DataText, Label } from '@/components/data-text';
 import { PlateText } from '@/components/plate-text';
 import { ScreenRoot } from '@/components/screen-root';
+import { useLibraryStore } from '@/stores/library';
+import { useSettingsStore, type Units } from '@/stores/settings';
 import { colors } from '@/theme';
 
-type Units = 'kg' | 'lb';
-
 export default function AjustesScreen() {
-  // Fase 1: estado local de demostración; el ajuste real persiste desde la fase 2 (Zustand + SQLite).
-  const [sound, setSound] = useState(false);
-  const [units, setUnits] = useState<Units>('kg');
+  const db = useSQLiteContext();
+  const units = useSettingsStore((s) => s.units);
+  const timerSound = useSettingsStore((s) => s.timerSound);
+  const setUnits = useSettingsStore((s) => s.setUnits);
+  const setTimerSound = useSettingsStore((s) => s.setTimerSound);
+  const libraryCount = useLibraryStore((s) => s.items.length);
+
+  useEffect(() => {
+    void useSettingsStore.getState().init(db);
+    void useLibraryStore.getState().init(db);
+  }, [db]);
 
   return (
     <ScreenRoot focus="CONFIG">
@@ -28,14 +37,14 @@ export default function AjustesScreen() {
         <View style={styles.row} accessibilityLabel="Sonido del descanso">
           <DataText size={15}>Sonido del descanso</DataText>
           <Switch
-            value={sound}
-            onValueChange={setSound}
+            value={timerSound}
+            onValueChange={(on) => void setTimerSound(db, on)}
             trackColor={{ false: colors.hairlineStrong, true: colors.ink }}
             thumbColor={colors.plate}
           />
         </View>
         <DataText size={11} weight="light" dim style={styles.caption}>
-          Apagado: la app avisa con vibración y notificación. Nunca interrumpe tu música.
+          Apagado por defecto: la app avisa con vibración y notificación, y nunca interrumpe tu música.
         </DataText>
       </View>
 
@@ -44,12 +53,12 @@ export default function AjustesScreen() {
           Unidades
         </Label>
         <View style={styles.segment}>
-          {(['kg', 'lb'] as const).map((u) => {
+          {(['kg', 'lb'] as const).map((u: Units) => {
             const on = units === u;
             return (
               <Pressable
                 key={u}
-                onPress={() => setUnits(u)}
+                onPress={() => void setUnits(db, u)}
                 accessibilityRole="button"
                 accessibilityLabel={`Unidades en ${u}`}
                 style={[styles.segBtn, on && styles.segOn, u === 'lb' && styles.segRight]}
@@ -68,12 +77,15 @@ export default function AjustesScreen() {
           Acerca de
         </Label>
         <View style={styles.about}>
-          <DataText size={13}>REP 0.1.0 · FASE 1 (DEMO)</DataText>
+          <DataText size={13}>REP 0.2.0 · FASE 2</DataText>
           <DataText size={13} dim style={styles.aboutLine}>
-            Biblioteca de ejercicios: free-exercise-db (yuhonas), The Unlicense — dominio público.
+            {`Biblioteca: ${libraryCount} ejercicios cargados.`}
           </DataText>
           <DataText size={13} dim style={styles.aboutLine}>
-            Los datos de esta versión son de muestra.
+            Datos de free-exercise-db (yuhonas), licencia The Unlicense — dominio público.
+          </DataText>
+          <DataText size={13} dim style={styles.aboutLine}>
+            Rutinas, sesiones e historial aún son de muestra; llegan con las fases 3-5.
           </DataText>
         </View>
       </View>

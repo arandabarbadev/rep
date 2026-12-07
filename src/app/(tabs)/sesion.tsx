@@ -214,8 +214,8 @@ export default function SesionScreen() {
         <View style={styles.loose}>
           <PlateText size={22}>Sesión suelta</PlateText>
           <DataText size={13} dim style={styles.looseText}>
-            Entrena sin rutina: la biblioteca de ejercicios llega en la fase 2 y desde ahí
-            añadirás ejercicios al vuelo durante la sesión.
+            Entrena sin rutina: la biblioteca ya está cargada (mírala en su pestaña) y con la
+            sesión activa real —fase 4— añadirás ejercicios al vuelo durante el entrenamiento.
           </DataText>
         </View>
       </ScreenRoot>

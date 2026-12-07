@@ -5,6 +5,22 @@ export type ExerciseType = 'fuerza' | 'calistenia' | 'cardio' | 'movilidad' | 'c
 
 export const EXERCISE_TYPES: readonly ExerciseType[] = ['fuerza', 'calistenia', 'cardio', 'movilidad', 'combate'];
 
+export type ExerciseOrigin = 'biblioteca' | 'propio';
+
+/** Fila de ejercicios en SQLite (fase 2+): la fuente de verdad de la biblioteca. */
+export interface ExerciseRow {
+  id: string;
+  name: string;
+  nameEn: string | null;
+  type: ExerciseType;
+  muscleGroup: string | null;
+  equipment: string | null;
+  origin: ExerciseOrigin;
+  createdAt: number;
+  updatedAt: number;
+  deletedAt: number | null;
+}
+
 export interface Exercise {
   id: string;
   name: string;

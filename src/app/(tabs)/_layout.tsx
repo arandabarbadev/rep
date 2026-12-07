@@ -6,6 +6,7 @@ import { colors, fonts } from '@/theme';
 /**
  * Marca de pestaña: mono versalita con la raya azul superior en la activa —
  * el mismo «momento en vivo» de la serie en curso y del descanso.
+ * Cinco destinos: Sesión · Rutinas · Biblioteca · Historial · Ajustes.
  */
 function TabLabel({
   color,
@@ -18,7 +19,9 @@ function TabLabel({
 }) {
   return (
     <View style={[styles.mark, focused && styles.markOn]}>
-      <Text style={[styles.label, { color }]}>{children}</Text>
+      <Text style={[styles.label, { color }]} numberOfLines={1}>
+        {children}
+      </Text>
     </View>
   );
 }
@@ -48,6 +51,10 @@ export default function TabLayout() {
         options={{ tabBarLabel: ({ color, focused }) => <TabLabel color={color} focused={focused}>Rutinas</TabLabel> }}
       />
       <Tabs.Screen
+        name="biblioteca"
+        options={{ tabBarLabel: ({ color, focused }) => <TabLabel color={color} focused={focused}>Biblioteca</TabLabel> }}
+      />
+      <Tabs.Screen
         name="historial"
         options={{ tabBarLabel: ({ color, focused }) => <TabLabel color={color} focused={focused}>Historial</TabLabel> }}
       />
@@ -64,6 +71,8 @@ const styles = StyleSheet.create({
     borderTopWidth: 2,
     borderTopColor: 'transparent',
     paddingTop: 8,
+    alignSelf: 'stretch',
+    alignItems: 'center',
   },
   markOn: {
     borderTopColor: colors.rest,
@@ -71,7 +80,7 @@ const styles = StyleSheet.create({
   label: {
     fontFamily: fonts.dataRegular,
     fontSize: 10,
-    letterSpacing: 1.4,
+    letterSpacing: 0.6,
     textTransform: 'uppercase',
   },
 });

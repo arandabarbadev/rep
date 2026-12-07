@@ -13,6 +13,8 @@ interface Props {
   children: ReactNode;
   /** Barra de acción fijada al pie: dentro del alcance del pulgar, siempre visible. */
   bottomBar?: ReactNode;
+  /** false para pantallas que gestionan su propio scroll (FlatList). */
+  scroll?: boolean;
 }
 
 /**
@@ -20,7 +22,7 @@ interface Props {
  * sobre el negro de producción, con el contenido desplazándose debajo del hairline.
  * La acción de cada estado vive en bottomBar, fijada al pie.
  */
-export function ScreenRoot({ focus, children, bottomBar }: Props) {
+export function ScreenRoot({ focus, children, bottomBar, scroll = true }: Props) {
   const { top } = useSafeAreaInsets();
 
   return (
@@ -40,12 +42,16 @@ export function ScreenRoot({ focus, children, bottomBar }: Props) {
           </DataText>
         </View>
       </View>
-      <ScrollView
-        contentContainerStyle={bottomBar ? styles.contentBar : styles.content}
-        showsVerticalScrollIndicator={false}
-      >
-        {children}
-      </ScrollView>
+      {scroll ? (
+        <ScrollView
+          contentContainerStyle={bottomBar ? styles.contentBar : styles.content}
+          showsVerticalScrollIndicator={false}
+        >
+          {children}
+        </ScrollView>
+      ) : (
+        children
+      )}
       {bottomBar ? <View style={styles.bottomBar}>{bottomBar}</View> : null}
     </View>
   );

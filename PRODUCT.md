@@ -46,6 +46,7 @@ Un registro de entrenamiento que no pelea con la música: avisos del temporizado
 ## Brand Commitments
 
 - Nombre definitivo: REP.
+- Idioma (regla del autor, 2026-12-06): español, pero el español de gimnasio conserva en inglés los términos que ya usa en inglés (press, curl, crunch, swing, pullover, hip thrust…); el resto de cada nombre de ejercicio va en español, con el nombre original en inglés como alias de búsqueda.
 - Restricciones que el diseño no puede cambiar (fijadas por el autor): modo oscuro por defecto, paleta de 2 colores más neutros, botones grandes pensados para usar con una sola mano, y el icono definido.
 - Icono: mancuerna 2D vista de perfil horizontal — barra central y dos discos a cada lado (el interior más grande que el exterior) —, estilo plano y limpio, sin degradados ni sombras; mancuerna blanca (o gris muy claro) sobre fondo negro puro #000000. Assets: icon.png 1024x1024 opaco, adaptive-icon.png solo la mancuerna en el 60% central, splash-icon.png sobre negro, favicon.png 48x48.
 

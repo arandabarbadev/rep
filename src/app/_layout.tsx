@@ -1,8 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { SQLiteProvider, useSQLiteContext } from 'expo-sqlite';
 import {
   Oswald_500Medium,
   Oswald_600SemiBold,
@@ -17,6 +18,9 @@ import {
   useFonts as usePlexFonts,
 } from '@expo-google-fonts/ibm-plex-mono';
 
+import { DATABASE_NAME, initDatabase } from '@/db/schema';
+import { useLibraryStore } from '@/stores/library';
+import { useSettingsStore } from '@/stores/settings';
 import { colors, fonts } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -41,6 +45,24 @@ const detailHeader = {
   headerBackTitleVisible: false,
 } as const;
 
+/**
+ * Arranca los stores sobre la base de datos ya migrada y sembrada (onInit de
+ * SQLiteProvider corre antes de renderizar hijos, según la doc oficial).
+ */
+function DbGate({ children }: { children: ReactNode }) {
+  const db = useSQLiteContext();
+  const settingsReady = useSettingsStore((s) => s.loaded);
+  const libraryReady = useLibraryStore((s) => s.loaded);
+
+  useEffect(() => {
+    void useSettingsStore.getState().init(db);
+    void useLibraryStore.getState().init(db);
+  }, [db]);
+
+  if (!settingsReady || !libraryReady) return null;
+  return <>{children}</>;
+}
+
 export default function RootLayout() {
   const [oswaldLoaded, oswaldError] = useFonts({
     Oswald_500Medium,
@@ -64,11 +86,16 @@ export default function RootLayout() {
   return (
     <View style={styles.root}>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: styles.content }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="rutina/[id]" options={detailHeader} />
-        <Stack.Screen name="sesion/[id]" options={detailHeader} />
-      </Stack>
+      <SQLiteProvider databaseName={DATABASE_NAME} onInit={initDatabase}>
+        <DbGate>
+          <Stack screenOptions={{ headerShown: false, contentStyle: styles.content }}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="rutina/[id]" options={detailHeader} />
+            <Stack.Screen name="sesion/[id]" options={detailHeader} />
+            <Stack.Screen name="ejercicio/[id]" options={detailHeader} />
+          </Stack>
+        </DbGate>
+      </SQLiteProvider>
     </View>
   );
 }

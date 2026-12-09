@@ -91,6 +91,9 @@ export default function RootLayout() {
           <Stack screenOptions={{ headerShown: false, contentStyle: styles.content }}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="rutina/[id]" options={detailHeader} />
+            <Stack.Screen name="rutina/editar" options={detailHeader} />
+            <Stack.Screen name="selector" options={detailHeader} />
+            <Stack.Screen name="crear-ejercicio" options={detailHeader} />
             <Stack.Screen name="sesion/[id]" options={detailHeader} />
             <Stack.Screen name="ejercicio/[id]" options={detailHeader} />
           </Stack>

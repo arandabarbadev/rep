@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
 
 import { GhostButton, PrimaryAction } from '@/components/buttons';
 import { BarcodeHistory } from '@/components/barcode-history';
@@ -12,43 +13,53 @@ import { RestClock } from '@/components/rest-clock';
 import { ScreenRoot } from '@/components/screen-root';
 import { SetRow, type SetState } from '@/components/set-row';
 import { TypeChip } from '@/components/type-chip';
-import { sampleRoutines } from '@/data/sample';
+import { getRoutineDetail } from '@/db/repo';
+import { planText, setLogHint } from '@/util/plan';
+import { useRoutinesStore } from '@/stores/routines';
+import type { Exercise } from '@/types';
 import { colors } from '@/theme';
 
 type Mode = 'idle' | 'active';
 
 /**
- * Fase 1 — estructura y estados de la pestaña Sesión con estado local de demostración:
- * idle (elegir y empezar) → activa (ejercicio a ejercicio) → descanso (reloj de asalto).
- * El reloj domina la vista al marcar; la acción vive en la barra fijada al pie, al pulgar.
- * La fase 4 sustituye el estado local por el real (Zustand + SQLite + temporizador en segundo plano).
+ * Pestaña Sesión (fase 3): las rutinas son REALES (SQLite). Al EMPEZAR, la
+ * sesión se construye desde los objetivos de la rutina (el tipo manda el
+ * registro). Marcar series y descanso siguen siendo el motor local de demo
+ * hasta la fase 4, que trae la sesión persistente y el temporizador real;
+ * por eso ANTERIOR y RÉCORD muestran «—» mientras no existan sesiones reales.
  */
 export default function SesionScreen() {
+  const db = useSQLiteContext();
+  const list = useRoutinesStore((s) => s.list);
+  const refresh = useRoutinesStore((s) => s.refresh);
+
   const [mode, setMode] = useState<Mode>('idle');
   const [loose, setLoose] = useState(false);
-  const [routineId, setRoutineId] = useState<string>(sampleRoutines[0].id);
-  const [selectedId, setSelectedId] = useState<string>(sampleRoutines[0].id);
+  const [routineName, setRoutineName] = useState('');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [exercises, setExercises] = useState<Exercise[]>([]);
   const [exIdx, setExIdx] = useState(0);
   // setsDone[ejercicio][serie] — qué series están marcadas como hechas.
-  const [setsDone, setSetsDone] = useState<boolean[][]>(
-    sampleRoutines[0].exercises.map((e) => Array.from({ length: e.setsTarget }, () => false)),
-  );
+  const [setsDone, setSetsDone] = useState<boolean[][]>([]);
   const [rest, setRest] = useState<number | null>(null);
   const [restLabel, setRestLabel] = useState('');
 
-  const routine = useMemo(
-    () => sampleRoutines.find((r) => r.id === routineId) ?? null,
-    [routineId],
-  );
-  const exercises = loose || !routine ? [] : routine.exercises;
-  const exercise = exercises[exIdx] ?? null;
+  useEffect(() => {
+    void refresh(db);
+  }, [db, refresh]);
 
+  // La primera rutina de la lista queda preseleccionada para EMPEZAR en un toque.
+  useEffect(() => {
+    if (selectedId === null && list.length > 0) setSelectedId(list[0].id);
+  }, [list, selectedId]);
+
+  const exercise = exercises[exIdx] ?? null;
   // Serie en curso = primera sin marcar del ejercicio activo; -1 = ejercicio completo.
   const currentSetIdx = exercise ? (setsDone[exIdx]?.indexOf(false) ?? -1) : -1;
   const exerciseComplete = exercise !== null && currentSetIdx === -1;
   const sessionComplete = exerciseComplete && exIdx >= exercises.length - 1;
 
-  // Cuenta del descanso (fase 1: primer plano). El temporizador real llega en la fase 4.
+  // Cuenta del descanso (fase 3: primer plano). El temporizador real llega en la fase 4.
   useEffect(() => {
     if (rest === null) return;
     if (rest <= 0) {
@@ -59,19 +70,35 @@ export default function SesionScreen() {
     return () => clearTimeout(t);
   }, [rest]);
 
-  const startRoutine = (id: string) => {
-    const r = sampleRoutines.find((x) => x.id === id);
-    if (!r) return;
-    setRoutineId(id);
+  const startRoutine = async (id: string) => {
+    const detail = await getRoutineDetail(db, id);
+    if (!detail || detail.items.length === 0) return;
+    const exs: Exercise[] = detail.items.map((it) => ({
+      id: it.exerciseId,
+      name: it.exerciseName,
+      type: it.exerciseType,
+      equipment: it.exerciseEquipment,
+      plan: planText(it),
+      setsTarget: it.setsTarget ?? 1,
+      setLog: setLogHint(it),
+      restSec: it.restSec,
+      lastResult: '—',
+      record: '—',
+      historyHeights: [],
+    }));
+    setRoutineName(detail.name);
     setLoose(false);
+    setExercises(exs);
     setExIdx(0);
-    setSetsDone(r.exercises.map((e) => Array.from({ length: e.setsTarget }, () => false)));
+    setSetsDone(exs.map((e) => Array.from({ length: e.setsTarget }, () => false)));
     setRest(null);
     setMode('active');
   };
 
   const startLoose = () => {
     setLoose(true);
+    setRoutineName('');
+    setExercises([]);
     setExIdx(0);
     setSetsDone([]);
     setRest(null);
@@ -150,11 +177,15 @@ export default function SesionScreen() {
   };
 
   if (mode === 'idle') {
-    const noRoutines = sampleRoutines.length === 0;
+    const noRoutines = list.length === 0;
     return (
       <ScreenRoot focus="ENTRENA" bottomBar={noRoutines ? undefined : (
         <View style={styles.barRow}>
-          <PrimaryAction label="EMPEZAR" onPress={() => startRoutine(selectedId)} style={styles.barPrimary} />
+          <PrimaryAction
+            label="EMPEZAR"
+            onPress={() => selectedId !== null && void startRoutine(selectedId)}
+            style={styles.barPrimary}
+          />
           <GhostButton label="SESIÓN SUELTA" onPress={startLoose} height={56} />
         </View>
       )}>
@@ -176,9 +207,8 @@ export default function SesionScreen() {
           </View>
         ) : (
           <View style={styles.routineList}>
-            {sampleRoutines.map((r) => {
+            {list.map((r) => {
               const selected = r.id === selectedId;
-              const preview = r.exercises.slice(0, 3).map((e) => e.name).join(' · ');
               return (
                 <Pressable
                   key={r.id}
@@ -187,16 +217,11 @@ export default function SesionScreen() {
                   accessibilityLabel={`Elegir ${r.name}`}
                   style={[styles.routineRow, selected && styles.routineRowOn]}
                 >
-                  <View style={styles.rowHead}>
-                    <PlateText size={18} style={styles.routineName}>
-                      {r.name}
-                    </PlateText>
-                    <DataText size={11} weight="semibold" tracking={1.2} dim>
-                      {r.lastUsed}
-                    </DataText>
-                  </View>
-                  <DataText size={12} dim style={styles.routineMeta}>
-                    {`${r.exercises.length} EJERCICIOS · ${preview}`}
+                  <PlateText size={18} style={styles.routineName}>
+                    {r.name}
+                  </PlateText>
+                  <DataText size={11} weight="semibold" tracking={1.2} dim style={styles.routineMeta}>
+                    {`${r.exerciseCount} ${r.exerciseCount === 1 ? 'EJERCICIO' : 'EJERCICIOS'}`}
                   </DataText>
                 </Pressable>
               );
@@ -208,7 +233,7 @@ export default function SesionScreen() {
   }
 
   if (!exercise) {
-    // Sesión suelta recién nacida: sin ejercicios hasta que la biblioteca llegue en la fase 2.
+    // Sesión suelta recién nacida: añadir al vuelo llega con la sesión real de la fase 4.
     return (
       <ScreenRoot focus="SESIÓN SUELTA" bottomBar={<PrimaryAction label="TERMINAR" onPress={endSession} />}>
         <View style={styles.loose}>
@@ -224,7 +249,7 @@ export default function SesionScreen() {
 
   return (
     <ScreenRoot
-      focus={loose ? 'SESIÓN SUELTA' : (routine?.name ?? '')}
+      focus={loose ? 'SESIÓN SUELTA' : routineName}
       bottomBar={
         rest !== null ? (
           <View style={styles.barRow}>
@@ -270,10 +295,12 @@ export default function SesionScreen() {
             ) : null}
           </View>
         </View>
-        <BarcodeHistory
-          heights={exercise.historyHeights}
-          label={`VOLUMEN · ÚLTIMAS ${exercise.historyHeights.length}`}
-        />
+        {exercise.historyHeights.length > 0 ? (
+          <BarcodeHistory
+            heights={exercise.historyHeights}
+            label={`VOLUMEN · ÚLTIMAS ${exercise.historyHeights.length}`}
+          />
+        ) : null}
       </View>
       <View style={styles.dataWrap}>
         <DataCells
@@ -321,21 +348,15 @@ const styles = StyleSheet.create({
     borderRadius: 3,
     paddingHorizontal: 16,
     paddingVertical: 12,
+    gap: 4,
   },
   routineRowOn: {
     borderColor: colors.ink,
-  },
-  rowHead: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    gap: 8,
   },
   routineName: {
     flexShrink: 1,
   },
   routineMeta: {
-    marginTop: 4,
     textTransform: 'uppercase',
   },
   loose: {

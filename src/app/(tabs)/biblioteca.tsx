@@ -1,8 +1,10 @@
 import { useEffect, useMemo } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 
+import { PrimaryAction } from '@/components/buttons';
+import { FacetRow } from '@/components/facet-row';
 import { DataText, Label } from '@/components/data-text';
 import { InputUnderline } from '@/components/input-underline';
 import { PlateText } from '@/components/plate-text';
@@ -13,12 +15,10 @@ import type { ExerciseRow } from '@/types';
 import { colors } from '@/theme';
 
 /**
- * Biblioteca: 882 ejercicios cargados de free-exercise-db (traducidos, con el
- * nombre inglés como alias de búsqueda) más las listas propias de combate y cardio.
- * Buscador + filtros por tipo, grupo muscular y equipamiento (pliego).
- * El buscador queda FIJADO sobre la lista: la tarea de esta pantalla es encontrar,
- * y quien baja por los resultados no pierde el campo (critique P1, fase 2).
- * Búsqueda y filtros se conservan al cambiar de pestaña: viven en el store.
+ * Biblioteca: 882 ejercicios de free-exercise-db (traducidos, alias inglés de
+ * búsqueda) + las listas propias de combate y cardio + los ejercicios del
+ * usuario. Buscador fijado sobre la lista; filtros que se conservan al cambiar
+ * de pestaña; aquí nacen los ejercicios propios (pliego, fase 3).
  */
 export default function BibliotecaScreen() {
   const db = useSQLiteContext();
@@ -45,7 +45,13 @@ export default function BibliotecaScreen() {
     setFilters({ query: '', type: null, muscleGroup: null, equipment: null });
 
   return (
-    <ScreenRoot focus="BIBLIOTECA" scroll={false}>
+    <ScreenRoot
+      focus="BIBLIOTECA"
+      scroll={false}
+      bottomBar={
+        <PrimaryAction label="+ EJERCICIO PROPIO" onPress={() => router.push('/crear-ejercicio')} />
+      }
+    >
       <View style={styles.pageHead}>
         <PlateText size={22} tracking={0.66}>
           Biblioteca
@@ -140,56 +146,6 @@ function ExerciseResultRow({ item }: { item: ExerciseRow }) {
   );
 }
 
-/** Fila de filtros: una faceta horizontal; tocar el activo lo limpia. */
-function FacetRow({
-  label,
-  values,
-  active,
-  onPick,
-}: {
-  label: string;
-  values: string[];
-  active: string | null;
-  onPick: (value: string | null) => void;
-}) {
-  if (values.length === 0) return null;
-  return (
-    <View style={styles.facet}>
-      <Label size={9} tracking={1.62} style={styles.facetLabel}>
-        {label}
-      </Label>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.facetTrack}
-      >
-        {values.map((v) => {
-          const on = v === active;
-          return (
-            <Pressable
-              key={v}
-              onPress={() => onPick(on ? null : v)}
-              accessibilityRole="button"
-              accessibilityLabel={on ? `Quitar filtro ${v}` : `Filtrar por ${v}`}
-              style={[styles.chip, on && styles.chipOn]}
-            >
-              <DataText
-                size={10}
-                weight="semibold"
-                tracking={0.8}
-                color={on ? colors.ink : colors.inkDim}
-                style={styles.chipText}
-              >
-                {v}
-              </DataText>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   content: {
     paddingBottom: 24,
@@ -220,31 +176,6 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.7,
-  },
-  facet: {
-    marginTop: 12,
-  },
-  facetLabel: {
-    paddingHorizontal: 16,
-    marginBottom: 8,
-  },
-  facetTrack: {
-    paddingHorizontal: 16,
-    gap: 8,
-  },
-  chip: {
-    borderWidth: 1,
-    borderColor: colors.hairlineStrong,
-    borderRadius: 3,
-    height: 44,
-    justifyContent: 'center',
-    paddingHorizontal: 12,
-  },
-  chipOn: {
-    borderColor: colors.ink,
-  },
-  chipText: {
-    textTransform: 'uppercase',
   },
   row: {
     borderTopWidth: 1,

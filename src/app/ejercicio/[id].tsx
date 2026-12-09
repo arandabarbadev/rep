@@ -7,19 +7,10 @@ import { DataText, Label } from '@/components/data-text';
 import { PlateText } from '@/components/plate-text';
 import { TypeChip } from '@/components/type-chip';
 import { useLibraryStore } from '@/stores/library';
-import type { ExerciseType } from '@/types';
+import { REGISTRO_POR_TIPO } from '@/util/plan';
 import { colors } from '@/theme';
 
-/** Qué se registra según el tipo (pliego) — el tipo decide, no la piel. */
-const REGISTRO_POR_TIPO: Record<ExerciseType, string> = {
-  fuerza: 'PESO · REPETICIONES · RPE (OPCIONAL)',
-  calistenia: 'PESO · REPETICIONES · RPE (OPCIONAL)',
-  cardio: 'DURACIÓN · DISTANCIA (OPC.) · RITMO',
-  combate: 'RONDAS · DURACIÓN DE RONDA · DESCANSO',
-  movilidad: 'DURACIÓN',
-};
-
-/** Detalle de un ejercicio de la biblioteca (fase 2: lectura; crear propios llega en la fase 3). */
+/** Detalle de un ejercicio: de la biblioteca o propio (fase 3). */
 export default function EjercicioDetalleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const db = useSQLiteContext();

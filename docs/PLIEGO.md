@@ -121,6 +121,11 @@ Empieza solo con la Fase 0.
 - Pestaña Sesión sin entrenamiento en curso: **«elegir y empezar»** — última rutina destacada, EMPEZAR en un toque y sesión suelta como secundaria; sin rutinas, el vacío enseña el mecanismo y manda a crear la primera.
 - **Fuentes autorizadas**: Oswald e IBM Plex Mono vía `@expo-google-fonts` (única dependencia nueva que el diseño añade al stack del pliego).
 
+## Decisiones de la Fase 3 (rutinas, 2026-12-09)
+
+- **Editor con confirmación de salida**: al salir de una rutina con cambios sin guardar, la app pregunta antes de descartar (Alert nativo: Quedarse / Descartar), con `usePreventRemove` de Expo Router SDK 58. Confirmado por el autor.
+- El plan objetivo de cada ejercicio se ve siempre bajo su nombre (filas del editor y del detalle), sin necesidad de seleccionar la fila.
+
 ## Decisiones de la Fase 2 (biblioteca, 2026-12-06)
 
 - **Idioma de los ejercicios**: el español de gimnasio conserva en inglés los términos que ya usa en inglés (press, curl, crunch, swing, pullover, hip thrust…); el resto del nombre va en español. El nombre inglés queda como alias de búsqueda. Confirmado por el autor tras revisar las 882 traducciones.

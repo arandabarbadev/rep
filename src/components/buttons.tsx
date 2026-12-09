@@ -1,10 +1,13 @@
+import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, type ViewStyle } from 'react-native';
 
 import { DataText } from '@/components/data-text';
 import { PlateText } from '@/components/plate-text';
 import { colors } from '@/theme';
 
-interface PrimaryActionProps {
+type PressableProps = ComponentProps<typeof Pressable>;
+
+interface PrimaryActionProps extends PressableProps {
   label: string;
   onPress: () => void;
   disabled?: boolean;
@@ -15,13 +18,14 @@ interface PrimaryActionProps {
  * EL plato blanco: el único bloque pleno de la pantalla, siempre la acción siguiente.
  * Su rareza es el punto (EMPEZAR, MARCAR SERIE, SIGUIENTE SERIE).
  */
-export function PrimaryAction({ label, onPress, disabled, style }: PrimaryActionProps) {
+export function PrimaryAction({ label, onPress, disabled, style, ...rest }: PrimaryActionProps) {
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
+      {...rest}
       style={({ pressed }) => [
         styles.primary,
         pressed && !disabled && styles.pressed,
@@ -36,21 +40,37 @@ export function PrimaryAction({ label, onPress, disabled, style }: PrimaryAction
   );
 }
 
-interface GhostButtonProps {
+interface GhostButtonProps extends PressableProps {
   label: string;
   onPress: () => void;
   height?: number;
+  disabled?: boolean;
   style?: ViewStyle | ViewStyle[];
 }
 
 /** Acción secundaria: borde hairline, sin relleno (steppers ±15 s, sesión suelta, terminar). */
-export function GhostButton({ label, onPress, height = 48, style }: GhostButtonProps) {
+export function GhostButton({
+  label,
+  onPress,
+  height = 48,
+  disabled,
+  style,
+  ...rest
+}: GhostButtonProps) {
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => [styles.ghost, { height }, pressed && styles.pressed, style]}
+      {...rest}
+      style={({ pressed }) => [
+        styles.ghost,
+        { height },
+        pressed && !disabled && styles.pressed,
+        disabled && styles.off,
+        style,
+      ]}
     >
       <DataText size={13} weight="semibold">
         {label}

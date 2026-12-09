@@ -17,11 +17,13 @@ interface LibraryState {
   results: ExerciseRow[];
   filters: LibraryFilters;
   init: (db: SQLiteDatabase) => Promise<void>;
+  /** Relee tras crear un ejercicio propio: aparecen en la biblioteca al instante. */
+  reload: (db: SQLiteDatabase) => Promise<void>;
   setFilters: (patch: Partial<LibraryFilters>) => void;
 }
 
 /** Normaliza para buscar sin tildes ni mayúsculas: «biceps» encuentra «Bíceps». */
-function normalize(s: string): string {
+export function normalize(s: string): string {
   return s
     .toLowerCase()
     .normalize('NFD')
@@ -30,7 +32,9 @@ function normalize(s: string): string {
     .trim();
 }
 
-function applyFilters(items: ExerciseRow[], f: LibraryFilters): ExerciseRow[] {
+/** Filtra una lista de ejercicios con los filtros de la biblioteca.
+ *  Compartida por la pestaña Biblioteca y el selector de la Fase 3. */
+export function filterExercises(items: ExerciseRow[], f: LibraryFilters): ExerciseRow[] {
   const q = normalize(f.query);
   return items.filter((e) => {
     if (f.type !== null && e.type !== f.type) return false;
@@ -54,11 +58,15 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
   init: async (db) => {
     if (get().loaded) return;
     const items = await getAllExercises(db);
-    set({ loaded: true, items, results: applyFilters(items, get().filters) });
+    set({ loaded: true, items, results: filterExercises(items, get().filters) });
+  },
+  reload: async (db) => {
+    const items = await getAllExercises(db);
+    set({ loaded: true, items, results: filterExercises(items, get().filters) });
   },
   setFilters: (patch) => {
     const filters = { ...get().filters, ...patch };
-    set({ filters, results: applyFilters(get().items, filters) });
+    set({ filters, results: filterExercises(get().items, filters) });
   },
 }));
 

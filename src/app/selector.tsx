@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
-import { Stack, router } from 'expo-router';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 
 import { FacetRow } from '@/components/facet-row';
@@ -9,17 +9,19 @@ import { InputUnderline } from '@/components/input-underline';
 import { PlateText } from '@/components/plate-text';
 import { TypeChip } from '@/components/type-chip';
 import { filterExercises, selectFacets, useLibraryStore } from '@/stores/library';
-import { usePickerStore } from '@/stores/picker';
+import { usePickerStore, type PickerDest } from '@/stores/picker';
 import type { ExerciseRow, ExerciseType } from '@/types';
 import { colors } from '@/theme';
 
 /**
- * Selector de ejercicios para el editor de rutina: buscador y filtros propios
- * (independientes de la pestaña Biblioteca), tocar un ejercicio lo elige y vuelve.
+ * Selector de ejercicios: buscador y filtros propios (independientes de la
+ * pestaña Biblioteca), tocar un ejercicio lo elige y vuelve. Sirve al editor
+ * de rutina (dest=editor) y a la sesión activa (dest=session).
  */
 export default function SelectorScreen() {
   const db = useSQLiteContext();
   const items = useLibraryStore((s) => s.items);
+  const { dest } = useLocalSearchParams<{ dest?: PickerDest }>();
   const [query, setQuery] = useState('');
   const [type, setType] = useState<ExerciseType | null>(null);
   const [muscleGroup, setMuscleGroup] = useState<string | null>(null);
@@ -36,7 +38,7 @@ export default function SelectorScreen() {
   );
 
   const pick = (exercise: ExerciseRow) => {
-    usePickerStore.getState().pick(exercise);
+    usePickerStore.getState().pick(exercise, dest === 'session' ? 'session' : 'editor');
     router.back();
   };
 

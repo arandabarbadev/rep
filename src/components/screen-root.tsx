@@ -4,13 +4,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DataText } from '@/components/data-text';
 import { PlateText } from '@/components/plate-text';
-import { formatToday } from '@/data/sample';
+import { formatToday } from '@/util/dates';
 import { colors } from '@/theme';
 
 interface Props {
   /** Descriptor del directo: «TREN SUPERIOR — A», «PLANES», «REGISTRO»… */
   focus?: string;
-  children: ReactNode;
+  /** Opcional solo en el intermedio de carga (los datos aún llegan). */
+  children?: ReactNode;
   /** Barra de acción fijada al pie: dentro del alcance del pulgar, siempre visible. */
   bottomBar?: ReactNode;
   /** false para pantallas que gestionan su propio scroll (FlatList). */

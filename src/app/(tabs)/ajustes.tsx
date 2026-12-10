@@ -77,7 +77,7 @@ export default function AjustesScreen() {
           Acerca de
         </Label>
         <View style={styles.about}>
-          <DataText size={13}>REP 0.2.0 · FASE 2</DataText>
+          <DataText size={13}>REP 0.4.0</DataText>
           <DataText size={13} dim style={styles.aboutLine}>
             {`Biblioteca: ${libraryCount} ejercicios cargados.`}
           </DataText>
@@ -85,7 +85,7 @@ export default function AjustesScreen() {
             Datos de free-exercise-db (yuhonas), licencia The Unlicense — dominio público.
           </DataText>
           <DataText size={13} dim style={styles.aboutLine}>
-            Rutinas, sesiones e historial aún son de muestra; llegan con las fases 3-5.
+            Rutinas, sesiones e historial viven en tu móvil: todo funciona sin conexión.
           </DataText>
         </View>
       </View>

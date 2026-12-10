@@ -80,10 +80,12 @@ export default function RutinaEditorScreen() {
     })();
   }, [db, id]);
 
-  // Ejercicio que vuelve del selector: se añade con su objetivo por defecto y se selecciona.
+  // Ejercicio que vuelve del selector (si lo pidió el editor): se añade con su
+  // objetivo por defecto y se selecciona.
+  const picked = usePickerStore((s) => s.picked);
+  const pickedDest = usePickerStore((s) => s.dest);
   useEffect(() => {
-    const picked = usePickerStore.getState().picked;
-    if (!picked) return;
+    if (!picked || pickedDest !== 'editor') return;
     usePickerStore.getState().consume();
     setItems((prev) => [
       ...prev,

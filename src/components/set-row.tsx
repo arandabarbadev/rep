@@ -5,24 +5,29 @@ import { colors } from '@/theme';
 
 export type SetState = 'done' | 'current' | 'pending';
 
+/** Unidad de la fila: serie o ronda (el tipo manda — critique P2, fase 4). */
+export type RowUnit = 'serie' | 'ronda';
+
 interface Props {
   /** Número de serie, 1-based. */
   index: number;
   /** Registro de la serie («60 KG × 8») o «—» si está pendiente. */
   log: string;
   state: SetState;
+  /** Serie (S) o ronda (R): en combate las filas son rondas. */
+  unit?: RowUnit;
 }
 
 /**
  * Fila de serie: número + marca de estado + registro en mono.
  * Hecha: relleno con tinta. En curso: hairline vivo azul a la izquierda.
  */
-export function SetRow({ index, log, state }: Props) {
+export function SetRow({ index, log, state, unit = 'serie' }: Props) {
   const ink = state === 'pending' ? colors.inkOff : colors.ink;
   return (
     <View style={[styles.row, state === 'current' && styles.current]}>
       <DataText size={12} weight="semibold" color={ink} style={styles.sn}>
-        S{index}
+        {`${unit === 'ronda' ? 'R' : 'S'}${index}`}
       </DataText>
       {state === 'done' && (
         <DataText size={13} weight="semibold">

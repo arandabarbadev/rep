@@ -1,19 +1,31 @@
+import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
 
 import { DataCells } from '@/components/data-cells';
 import { DataText, Label } from '@/components/data-text';
 import { PlateText } from '@/components/plate-text';
 import { TypeChip } from '@/components/type-chip';
-import { formatThousands, sampleSessions } from '@/data/sample';
+import { getFinishedSession, type SessionView } from '@/db/repo';
+import { durationLabel, formatThousands, setLogText } from '@/util/format';
+import { formatDate } from '@/util/dates';
+import { useSettingsStore } from '@/stores/settings';
 import { colors } from '@/theme';
 
-/** Detalle de una sesión terminada del historial (fase 1: lectura de muestra). */
+/** Detalle de una sesión terminada del historial (real, fase 4). */
 export default function SesionDetalleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const session = sampleSessions.find((s) => s.id === id) ?? null;
+  const db = useSQLiteContext();
+  const units = useSettingsStore((s) => s.units);
+  const [session, setSession] = useState<SessionView | null | undefined>(undefined);
 
-  if (!session) {
+  useEffect(() => {
+    void getFinishedSession(db, id).then(setSession);
+  }, [db, id]);
+
+  if (session === undefined) return <View style={[styles.root, styles.missing]} />;
+  if (session === null) {
     return (
       <View style={[styles.root, styles.missing]}>
         <DataText dim>Sesión no encontrada</DataText>
@@ -21,32 +33,43 @@ export default function SesionDetalleScreen() {
     );
   }
 
+  const volumeKg = session.entries.reduce(
+    (acc, e) =>
+      acc +
+      e.sets.reduce((a, s) => a + (s.weightKg !== null && s.reps !== null ? s.weightKg * s.reps : 0), 0),
+    0,
+  );
+  const setCount = session.entries.reduce((acc, e) => acc + e.sets.length, 0);
+
   return (
     <View style={styles.root}>
-      <Stack.Screen options={{ title: session.date }} />
+      <Stack.Screen options={{ title: formatDate(session.startedAt) }} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.head}>
           <PlateText size={20} tracking={0.6}>
-            {session.routineName}
+            {session.routineName ?? 'Sesión suelta'}
           </PlateText>
           <DataText size={11} weight="semibold" tracking={1.4} dim style={styles.headMeta}>
-            {`${session.exercises.length} EJERCICIOS`}
+            {`${session.entries.length} ${session.entries.length === 1 ? 'EJERCICIO' : 'EJERCICIOS'} · ${setCount} ${setCount === 1 ? 'SERIE' : 'SERIES'}`}
           </DataText>
         </View>
         <View style={styles.dataWrap}>
           <DataCells
-            left={{ label: 'DURACIÓN', value: `${session.durationMin} MIN` }}
+            left={{
+              label: 'DURACIÓN',
+              value: session.durationSec !== null ? durationLabel(session.durationSec) : '—',
+            }}
             right={{
               label: 'VOLUMEN',
-              value: session.volumeKg === null ? '—' : `${formatThousands(session.volumeKg)} KG`,
+              value: volumeKg > 0 ? `${formatThousands(Math.round(volumeKg))} KG` : '—',
             }}
           />
         </View>
         <View style={styles.list}>
-          {session.exercises.map((e, i) => {
-            const last = i === session.exercises.length - 1;
+          {session.entries.map((e, i) => {
+            const last = i === session.entries.length - 1;
             return (
-              <View key={`${e.name}-${i}`} style={[styles.row, last && styles.rowLast]}>
+              <View key={e.id} style={[styles.row, last && styles.rowLast]}>
                 <View style={styles.rowHead}>
                   <PlateText size={15} style={styles.rowName}>
                     {e.name}
@@ -54,23 +77,28 @@ export default function SesionDetalleScreen() {
                   <TypeChip type={e.type} />
                 </View>
                 <View style={styles.logs}>
-                  {e.logs.map((l, j) => (
-                    <DataText key={j} size={13} style={styles.log}>
-                      {l}
+                  {e.sets.map((s) => (
+                    <DataText key={s.id} size={13} style={styles.log}>
+                      {setLogText(s, e.type, units)}
                     </DataText>
                   ))}
                 </View>
+                {e.note ? (
+                  <DataText size={12} dim style={styles.entryNote}>
+                    {`NOTA · ${e.note}`}
+                  </DataText>
+                ) : null}
               </View>
             );
           })}
         </View>
-        {session.note ? (
+        {session.notes ? (
           <View style={styles.note}>
             <Label size={9} tracking={1.62}>
               Notas
             </Label>
             <DataText size={13} dim style={styles.noteText}>
-              {session.note}
+              {session.notes}
             </DataText>
           </View>
         ) : null}
@@ -137,6 +165,10 @@ const styles = StyleSheet.create({
   },
   log: {
     textTransform: 'uppercase',
+  },
+  entryNote: {
+    marginTop: 6,
+    lineHeight: 17,
   },
   note: {
     paddingHorizontal: 16,

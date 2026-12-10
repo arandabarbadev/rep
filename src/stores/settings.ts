@@ -2,8 +2,9 @@ import { create } from 'zustand';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { getSetting, setSetting } from '@/db/repo';
+import type { Units } from '@/types';
 
-export type Units = 'kg' | 'lb';
+export type { Units } from '@/types';
 
 interface SettingsState {
   loaded: boolean;

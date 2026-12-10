@@ -19,7 +19,11 @@ import {
 } from '@expo-google-fonts/ibm-plex-mono';
 
 import { DATABASE_NAME, initDatabase } from '@/db/schema';
+import { configureAudioSession } from '@/services/feedback';
+import { onRestNotificationReceived } from '@/services/rest-timer';
 import { useLibraryStore } from '@/stores/library';
+import { useRestStore } from '@/stores/rest';
+import { useSessionStore } from '@/stores/session';
 import { useSettingsStore } from '@/stores/settings';
 import { colors, fonts } from '@/theme';
 
@@ -57,6 +61,13 @@ function DbGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     void useSettingsStore.getState().init(db);
     void useLibraryStore.getState().init(db);
+    void useSessionStore.getState().init(db);
+    // Ley del pliego: la sesión de audio se abre UNA vez en modo mezcla
+    // (iOS mixWithOthers / Android sin foco) — Spotify jamás se toca.
+    void configureAudioSession();
+    // La notificación del descanso cierra el reloj venga de la pestaña que
+    // venga; su háptica suena solo si llegó en su momento.
+    return onRestNotificationReceived(() => void useRestStore.getState().resolveEnd());
   }, [db]);
 
   if (!settingsReady || !libraryReady) return null;

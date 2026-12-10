@@ -121,6 +121,13 @@ Empieza solo con la Fase 0.
 - Pestaña Sesión sin entrenamiento en curso: **«elegir y empezar»** — última rutina destacada, EMPEZAR en un toque y sesión suelta como secundaria; sin rutinas, el vacío enseña el mecanismo y manda a crear la primera.
 - **Fuentes autorizadas**: Oswald e IBM Plex Mono vía `@expo-google-fonts` (única dependencia nueva que el diseño añade al stack del pliego).
 
+## Decisiones de la Fase 4 (sesión activa y temporizador, 2026-12-10)
+
+- **El objetivo queda CONGELADO en cada entrada de sesión** (migración v2): editar la rutina después jamás reescribe la historia, y la sesión suelta también lleva plan propio.
+- **ANTERIOR excluye la sesión en curso** (es «la última sesión», no la de hoy); RÉCORD y la tira de volumen son globales y se recalculan en vivo.
+- Critique 34/40; aplicado con permiso del autor: **P1** el peso se registra también en calistenia (el pliego lo fija: «fuerza / calistenia: peso, repeticiones, RPE opcional»), **P1** el descanso recupera su plato blanco con la etiqueta del surface brief (SIGUIENTE SERIE / SIGUIENTE RONDA, elegido por el autor contra «saltar descanso» en blanco) y **P2** las rondas de combate visten de rondas (R1…, DESHACER RONDA). Los **P3** (aviso de sesión vacía al guardar; RestClock con accessibilityLabel) quedan anotados para la Fase 5.
+- El aviso del temporizador vive en el SISTEMA (notificación programada + háptica): llega a su hora con la app cerrada; el reloj en pantalla es estado local y no se recupera si se mata la app a mitad de descanso (límite documentado).
+
 ## Decisiones de la Fase 3 (rutinas, 2026-12-09)
 
 - **Editor con confirmación de salida**: al salir de una rutina con cambios sin guardar, la app pregunta antes de descartar (Alert nativo: Quedarse / Descartar), con `usePreventRemove` de Expo Router SDK 58. Confirmado por el autor.

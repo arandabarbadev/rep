@@ -3,7 +3,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { seedLibraryIfEmpty } from '@/db/seed';
 
 export const DATABASE_NAME = 'rep.db';
-export const DATABASE_VERSION = 1;
+export const DATABASE_VERSION = 2;
 
 /**
  * Fuente de verdad local (pliego): TODA entidad de dominio lleva id UUID,
@@ -119,7 +119,19 @@ export async function initDatabase(db: SQLiteDatabase): Promise<void> {
     await db.execAsync(DDL_V1);
     current = 1;
   }
-  // Escalera de migraciones futuras: if (current < 2) { …; current = 2; }
+
+  // v2 (fase 4): la entrada de sesión CONGELA el objetivo del ejercicio al
+  // arrancar — editar la rutina después jamás reescribe la historia, y la
+  // sesión suelta también tiene plan propio.
+  if (current < 2) {
+    await db.execAsync(`
+      ALTER TABLE session_entries ADD COLUMN setsTarget INTEGER;
+      ALTER TABLE session_entries ADD COLUMN repsTarget INTEGER;
+      ALTER TABLE session_entries ADD COLUMN durationSecTarget INTEGER;
+    `);
+    current = 2;
+  }
+  // Escalera de migraciones futuras: if (current < 3) { …; current = 3; }
 
   await db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION};`);
   await seedLibraryIfEmpty(db);

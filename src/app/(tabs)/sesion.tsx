@@ -256,7 +256,7 @@ export default function SesionScreen() {
 
   const endSession = async () => {
     if (!active) return;
-    // Una sesión sin ninguna serie no es historia: se descarta en silencio.
+    // Una sesión sin ninguna serie no es historia: se descarta (avisado en el panel).
     const anySets = active.entries.some((e) => e.sets.length > 0);
     if (anySets) {
       await saveNotes(db, finishNotes);
@@ -397,6 +397,8 @@ export default function SesionScreen() {
       : null;
 
   const currentSetIdx = entryComplete ? -1 : doneSets;
+  // ¿Hay algo que guardar? Sin series no hay historia: el panel lo dice claro.
+  const anySetsLogged = active.entries.some((e) => e.sets.length > 0);
 
   const bottomBar = finishing ? (
     <View style={styles.endPanel}>
@@ -410,11 +412,26 @@ export default function SesionScreen() {
         maxLength={280}
         accessibilityLabel="Notas de la sesión"
       />
+      {!anySetsLogged ? (
+        // Estado de error del mundo: hairline rojo + texto del problema en tinta (DESIGN.md).
+        <View style={styles.endWarn}>
+          <DataText size={12}>
+            Nada registrado: la sesión se descartará.
+          </DataText>
+        </View>
+      ) : null}
       <View style={styles.barRow}>
         <GhostButton label="SEGUIR" onPress={() => setFinishing(false)} height={56} style={styles.barPrimary} />
-        <GhostButton label="DESCARTAR" onPress={discardSession} height={56} style={styles.barPrimary} />
+        {/* Con datos, DESCARTAR pide confirmación; vacía, el plato CERRAR ya lo
+            hace avisado — dos botones para lo mismo es ruido en el momento frágil. */}
+        {anySetsLogged ? (
+          <GhostButton label="DESCARTAR" onPress={discardSession} height={56} style={styles.barPrimary} />
+        ) : null}
       </View>
-      <PrimaryAction label="GUARDAR Y TERMINAR" onPress={() => void endSession()} />
+      <PrimaryAction
+        label={anySetsLogged ? 'GUARDAR Y TERMINAR' : 'CERRAR SESIÓN'}
+        onPress={() => void endSession()}
+      />
     </View>
   ) : restRunning ? (
     <View style={styles.barRow}>
@@ -717,5 +734,10 @@ const styles = StyleSheet.create({
   },
   endPanel: {
     gap: 10,
+  },
+  endWarn: {
+    borderLeftWidth: 2,
+    borderLeftColor: colors.work,
+    paddingLeft: 10,
   },
 });

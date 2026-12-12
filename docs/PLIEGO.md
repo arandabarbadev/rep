@@ -121,6 +121,13 @@ Empieza solo con la Fase 0.
 - Pestaña Sesión sin entrenamiento en curso: **«elegir y empezar»** — última rutina destacada, EMPEZAR en un toque y sesión suelta como secundaria; sin rutinas, el vacío enseña el mecanismo y manda a crear la primera.
 - **Fuentes autorizadas**: Oswald e IBM Plex Mono vía `@expo-google-fonts` (única dependencia nueva que el diseño añade al stack del pliego).
 
+## Decisiones de la Fase 5 (historial y ajustes CSV, 2026-12-12)
+
+- **CSV para Excel en español**: separador `;` (la coma es de los decimales), coma decimal en los números y BOM UTF-8 para que Excel lo abra sin asistente; una fila por serie con su contexto (fecha, rutina, ejercicio, tipo, equipamiento, serie, peso en kg, reps, RPE, duración, distancia, notas). Confirmado con el autor al aprobar la fase.
+- **Módulos del SDK usados para exportar**: `expo-file-system` (API nueva `File`/`Paths`, verificada contra la doc oficial) y `expo-sharing` (`shareAsync` con mimeType `text/csv`); el archivo se comparte por la hoja del sistema (Excel, Drive, correo) y su nombre lleva la fecha.
+- El reloj de descanso es accesible (rol `timer` + «quedan 01:23») pero **sin** `accessibilityLiveRegion`: anunciar cada segundo con música sonando es hostil; la háptica sigue siendo el aviso del fin (decisión documentada en el componente).
+- Cerrar una sesión vacía ya no miente: el panel de fin avisa «Nada registrado: la sesión se descartará» (hairline rojo + tinta, el estado de error de DESIGN.md), el plato dice CERRAR SESIÓN y el DESCARTAR redundante desaparece.
+
 ## Decisiones de la Fase 4 (sesión activa y temporizador, 2026-12-10)
 
 - **El objetivo queda CONGELADO en cada entrada de sesión** (migración v2): editar la rutina después jamás reescribe la historia, y la sesión suelta también lleva plan propio.

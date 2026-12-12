@@ -32,7 +32,15 @@ export function RestClock({ seconds, afterLabel }: Props) {
           {` — ${afterLabel}`}
         </DataText>
       </View>
-      <DataText size={112} weight="bold" color={colors.rest} style={styles.digits} allowFontScaling={false}>
+      <DataText
+        size={112}
+        weight="bold"
+        color={colors.rest}
+        style={styles.digits}
+        allowFontScaling={false}
+        accessibilityRole="timer"
+        accessibilityLabel={`Descanso: quedan ${digits}`}
+      >
         {digits}
       </DataText>
     </View>

@@ -632,3 +632,39 @@ export async function getFinishedSessions(db: SQLiteDatabase): Promise<HistoryRo
      ORDER BY s.startedAt DESC`,
   );
 }
+
+/** Una fila por serie registrada, con todo su contexto (exportación CSV). */
+export interface ExportRow {
+  startedAt: number;
+  durationSec: number | null;
+  sessionNotes: string | null;
+  routineName: string | null;
+  entryPosition: number;
+  exerciseName: string;
+  exerciseType: ExerciseType;
+  equipment: string | null;
+  entryNote: string | null;
+  setPosition: number;
+  weightKg: number | null;
+  reps: number | null;
+  rpe: number | null;
+  setDurationSec: number | null;
+  distanceM: number | null;
+}
+
+export async function getExportRows(db: SQLiteDatabase): Promise<ExportRow[]> {
+  return db.getAllAsync<ExportRow>(
+    `SELECT s.startedAt, s.durationSec, s.notes AS sessionNotes, r.name AS routineName,
+            se.position AS entryPosition, e.name AS exerciseName, e.type AS exerciseType,
+            e.equipment, se.note AS entryNote,
+            ss.position AS setPosition, ss.weightKg, ss.reps, ss.rpe,
+            ss.durationSec AS setDurationSec, ss.distanceM
+     FROM sessions s
+     LEFT JOIN routines r ON r.id = s.routineId
+     JOIN session_entries se ON se.sessionId = s.id AND se.deletedAt IS NULL
+     JOIN exercises e ON e.id = se.exerciseId
+     JOIN session_sets ss ON ss.entryId = se.id AND ss.deletedAt IS NULL
+     WHERE s.endedAt IS NOT NULL AND s.deletedAt IS NULL
+     ORDER BY s.startedAt ASC, se.position, ss.position`,
+  );
+}

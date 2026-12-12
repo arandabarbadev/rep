@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Switch, View } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 
+import { GhostButton } from '@/components/buttons';
 import { DataText, Label } from '@/components/data-text';
 import { PlateText } from '@/components/plate-text';
 import { ScreenRoot } from '@/components/screen-root';
+import { exportHistoryCsv } from '@/services/csv';
 import { useLibraryStore } from '@/stores/library';
 import { useSettingsStore, type Units } from '@/stores/settings';
 import { colors } from '@/theme';
@@ -21,6 +23,21 @@ export default function AjustesScreen() {
     void useSettingsStore.getState().init(db);
     void useLibraryStore.getState().init(db);
   }, [db]);
+
+  const exportCsv = async () => {
+    try {
+      const exported = await exportHistoryCsv(db);
+      if (exported === 0) {
+        Alert.alert(
+          'Historial vacío',
+          'Todavía no hay series registradas. Termina una sesión y vuelve a exportarlo.',
+        );
+      }
+    } catch {
+      // Sin hoja de compartir disponible (p. ej. web): nada se rompe.
+      Alert.alert('No se pudo exportar', 'Este dispositivo no permite compartir archivos ahora.');
+    }
+  };
 
   return (
     <ScreenRoot focus="CONFIG">
@@ -74,10 +91,24 @@ export default function AjustesScreen() {
 
       <View style={styles.section}>
         <Label size={9} tracking={1.62}>
+          Datos
+        </Label>
+        <GhostButton
+          label="EXPORTAR HISTORIAL (CSV)"
+          onPress={() => void exportCsv()}
+          accessibilityHint="Comparte un archivo CSV con todas tus series registradas"
+        />
+        <DataText size={11} weight="light" dim style={styles.caption}>
+          Una fila por serie registrada, lista para Excel o Google Sheets (pesos en kg).
+        </DataText>
+      </View>
+
+      <View style={styles.section}>
+        <Label size={9} tracking={1.62}>
           Acerca de
         </Label>
         <View style={styles.about}>
-          <DataText size={13}>REP 0.4.0</DataText>
+          <DataText size={13}>REP 0.5.0</DataText>
           <DataText size={13} dim style={styles.aboutLine}>
             {`Biblioteca: ${libraryCount} ejercicios cargados.`}
           </DataText>

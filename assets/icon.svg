@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>REP — mancuerna 2D de perfil, blanca sobre negro puro (pliego, fase 6)</title>
+  <!-- Lienzo: negro puro #000000. Mancuerna: blanca #FFFFFF, 600 px de ancho,
+       centrada en (512, 512). Cinco rectángulos planos con esquinas suavizadas
+       (radio 10), sin degradados ni sombras. -->
+  <rect width="1024" height="1024" fill="#000000"/>
+  <g fill="#FFFFFF">
+    <!-- Barra central: 600 × 40 (x 212→812, y 492→532) -->
+    <rect x="212" y="492" width="600" height="40" rx="10"/>
+    <!-- Discos interiores (los grandes): 80 × 320 cada uno -->
+    <rect x="276" y="352" width="80" height="320" rx="10"/>
+    <rect x="668" y="352" width="80" height="320" rx="10"/>
+    <!-- Discos exteriores (los pequeños, en los extremos): 40 × 200 cada uno -->
+    <rect x="212" y="412" width="40" height="200" rx="10"/>
+    <rect x="772" y="412" width="40" height="200" rx="10"/>
+  </g>
+</svg>

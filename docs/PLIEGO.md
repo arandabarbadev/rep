@@ -121,6 +121,14 @@ Empieza solo con la Fase 0.
 - Pestaña Sesión sin entrenamiento en curso: **«elegir y empezar»** — última rutina destacada, EMPEZAR en un toque y sesión suelta como secundaria; sin rutinas, el vacío enseña el mecanismo y manda a crear la primera.
 - **Fuentes autorizadas**: Oswald e IBM Plex Mono vía `@expo-google-fonts` (única dependencia nueva que el diseño añade al stack del pliego).
 
+## Decisiones de la Fase 6 (icono, splash y APK, 2026-12-14)
+
+- **Icono confirmado por el autor**: mancuerna 2D de perfil en blanco puro `#FFFFFF` sobre negro puro `#000000`, con barra 600×40, discos interiores 80×320 (más grandes), discos exteriores 40×200 y esquinas radio 10 — plana, sin degradados ni sombras. Los SVG fuente (`assets/icon.svg`, `assets/adaptive-icon.svg`) se commitean junto a los PNG.
+- **Escalas**: `icon.png` con la mancuerna al 72% del lienzo (presencia en la pantalla de inicio; iOS exige opaco); `adaptive-icon.png` solo la mancuerna sobre transparente al 58,6% (dentro del 60% central = 614 px de la zona segura de Android); `splash-icon.png` sobre negro al 58,6%; `favicon.png` 48×48 con la variante al 72%.
+- **Splash**: `backgroundColor #000000` e `imageWidth 200` (el pliego fija el negro para icono adaptativo y pantalla de carga). Nota documentada de Expo: el splash solo se ve fiel en el APK, no en Expo Go.
+- **APK**: `eas.json` con perfil `apk` (`android.buildType: "apk"`), package `com.arandabarbadev.rep` fijado en app.json, y pasos exactos en `docs/INSTALACION.md` (eas login → eas init → eas build → adb o descarga directa). Sharp instalada como devDependency (la librería que fija el pliego).
+- Las plantillas de assets del template (react logo, expo icon…) retiradas: solo viven los assets del mundo.
+
 ## Decisiones de la Fase 5 (historial y ajustes CSV, 2026-12-12)
 
 - **CSV para Excel en español**: separador `;` (la coma es de los decimales), coma decimal en los números y BOM UTF-8 para que Excel lo abra sin asistente; una fila por serie con su contexto (fecha, rutina, ejercicio, tipo, equipamiento, serie, peso en kg, reps, RPE, duración, distancia, notas). Confirmado con el autor al aprobar la fase.

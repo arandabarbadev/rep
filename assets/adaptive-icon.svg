@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>REP — mancuerna 2D de perfil, primer plano transparente del icono adaptativo de Android</title>
+  <!-- Misma geometría que icon.svg, SIN fondo: el backgroundColor (#000000)
+       lo pone app.json. La mancuerna (600 px de ancho) queda dentro del 60%
+       central del lienzo (614 px) que exige la zona segura de Android. -->
+  <g fill="#FFFFFF">
+    <rect x="212" y="492" width="600" height="40" rx="10"/>
+    <rect x="276" y="352" width="80" height="320" rx="10"/>
+    <rect x="668" y="352" width="80" height="320" rx="10"/>
+    <rect x="212" y="412" width="40" height="200" rx="10"/>
+    <rect x="772" y="412" width="40" height="200" rx="10"/>
+  </g>
+</svg>

@@ -1,12 +1,16 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 
-import { GhostButton } from '@/components/buttons';
+import { GhostButton, PrimaryAction } from '@/components/buttons';
 import { DataText, Label } from '@/components/data-text';
+import { InputUnderline } from '@/components/input-underline';
 import { PlateText } from '@/components/plate-text';
 import { ScreenRoot } from '@/components/screen-root';
+import { getUnsyncedSessions } from '@/db/repo';
 import { exportHistoryCsv } from '@/services/csv';
+import { useAuthStore, authErrorMessage } from '@/stores/auth';
 import { useLibraryStore } from '@/stores/library';
 import { useSettingsStore, type Units } from '@/stores/settings';
 import { colors } from '@/theme';
@@ -19,10 +23,70 @@ export default function AjustesScreen() {
   const setTimerSound = useSettingsStore((s) => s.setTimerSound);
   const libraryCount = useLibraryStore((s) => s.items.length);
 
+  // Cuenta (fase 7): login OPCIONAL — la app funciona completa sin él.
+  const configured = useAuthStore((s) => s.configured);
+  const user = useAuthStore((s) => s.user);
+  const signIn = useAuthStore((s) => s.signIn);
+  const signUp = useAuthStore((s) => s.signUp);
+  const signOut = useAuthStore((s) => s.signOut);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
+  const [pendingSync, setPendingSync] = useState<number | null>(null);
+
   useEffect(() => {
     void useSettingsStore.getState().init(db);
     void useLibraryStore.getState().init(db);
   }, [db]);
+
+  // Cola visible: cuántas sesiones terminadas esperan su escritura a Firestore.
+  // useFocusEffect de Expo Router: se recalcula cada vez que la pantalla gana
+  // el foco, porque la cola puede vaciarse desde cualquier parte de la app.
+  useFocusEffect(
+    useCallback(() => {
+      if (!user) {
+        setPendingSync(null);
+        return;
+      }
+      void getUnsyncedSessions(db).then((q) => setPendingSync(q.length));
+    }, [db, user]),
+  );
+
+  const authError = (err: unknown) => {
+    Alert.alert('Cuenta', authErrorMessage(err));
+  };
+
+  const doSignIn = async () => {
+    if (!email.trim() || !password) {
+      Alert.alert('Faltan datos', 'Escribe tu email y tu contraseña.');
+      return;
+    }
+    setAuthBusy(true);
+    try {
+      await signIn(email, password);
+      setPassword('');
+    } catch (err) {
+      authError(err);
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const doSignUp = async () => {
+    if (!email.trim() || password.length < 6) {
+      Alert.alert('Cuenta', 'Escribe un email válido y una contraseña de al menos 6 caracteres.');
+      return;
+    }
+    setAuthBusy(true);
+    try {
+      await signUp(email, password);
+      setPassword('');
+    } catch (err) {
+      authError(err);
+    } finally {
+      setAuthBusy(false);
+    }
+  };
 
   const exportCsv = async () => {
     try {
@@ -91,6 +155,68 @@ export default function AjustesScreen() {
 
       <View style={styles.section}>
         <Label size={9} tracking={1.62}>
+          Cuenta
+        </Label>
+        {!configured ? (
+          <DataText size={11} weight="light" dim style={styles.caption}>
+            Respaldo en la nube no configurado. Todo tu historial vive en el móvil y
+            funciona sin conexión; si algún día quieres copia de seguridad, docs/FIREBASE.md
+            explica cómo activarla.
+          </DataText>
+        ) : user ? (
+          <>
+            <DataText size={13} weight="semibold" style={styles.accountEmail}>
+              {user.email}
+            </DataText>
+            <DataText size={11} weight="light" dim style={styles.caption}>
+              {pendingSync === null
+                ? 'Sesiones terminadas: esperando para sincronizar…'
+                : pendingSync === 0
+                  ? 'Todo sincronizado: cada sesión terminada está en tu nube.'
+                  : `En cola: ${pendingSync} ${pendingSync === 1 ? 'sesión' : 'sesiones'} — se subirán en cuanto haya red.`}
+            </DataText>
+            <GhostButton label="CERRAR SESIÓN" onPress={() => void signOut()} />
+          </>
+        ) : (
+          <>
+            <InputUnderline
+              placeholder="tu@email.com"
+              value={email}
+              onChangeText={setEmail}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+              maxLength={80}
+              accessibilityLabel="Email de la cuenta"
+            />
+            <InputUnderline
+              placeholder="Contraseña (mínimo 6)"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              maxLength={80}
+              accessibilityLabel="Contraseña de la cuenta"
+            />
+            <PrimaryAction
+              label="INICIAR SESIÓN"
+              onPress={() => void doSignIn()}
+              disabled={authBusy}
+            />
+            <GhostButton
+              label="CREAR CUENTA NUEVA"
+              onPress={() => void doSignUp()}
+              disabled={authBusy}
+            />
+            <DataText size={11} weight="light" dim style={styles.caption}>
+              Opcional: sin cuenta la app funciona completa. Con ella, cada sesión
+              terminada se guarda en tu nube — nunca mientras entrenas.
+            </DataText>
+          </>
+        )}
+      </View>
+
+      <View style={styles.section}>
+        <Label size={9} tracking={1.62}>
           Datos
         </Label>
         <GhostButton
@@ -108,7 +234,7 @@ export default function AjustesScreen() {
           Acerca de
         </Label>
         <View style={styles.about}>
-          <DataText size={13}>REP 0.5.0</DataText>
+          <DataText size={13}>REP 0.7.0</DataText>
           <DataText size={13} dim style={styles.aboutLine}>
             {`Biblioteca: ${libraryCount} ejercicios cargados.`}
           </DataText>
@@ -169,5 +295,8 @@ const styles = StyleSheet.create({
   },
   aboutLine: {
     lineHeight: 18,
+  },
+  accountEmail: {
+    textTransform: 'uppercase',
   },
 });

@@ -121,6 +121,16 @@ Empieza solo con la Fase 0.
 - Pestaña Sesión sin entrenamiento en curso: **«elegir y empezar»** — última rutina destacada, EMPEZAR en un toque y sesión suelta como secundaria; sin rutinas, el vacío enseña el mecanismo y manda a crear la primera.
 - **Fuentes autorizadas**: Oswald e IBM Plex Mono vía `@expo-google-fonts` (única dependencia nueva que el diseño añade al stack del pliego).
 
+## Decisiones de la Fase 7 (Firebase, 2026-12-15)
+
+- **Firebase JS SDK** (`firebase@13`, vía `npx expo install firebase`): funciona en Expo Go sin build nativa — elegido por la doc oficial para Auth+Firestore.
+- **Persistencia del login autorizada por el autor**: `@react-native-async-storage/async-storage` con el patrón oficial de Firebase para RN (`initializeAuth` + `getReactNativePersistence`); sin él el login se perdería al cerrar la app.
+- **Configuración en `.env`** con variables `EXPO_PUBLIC_FIREBASE_*` (`.env.example` commiteado como plantilla; `.env` ignorado por git, regla del pliego). El guard `firebaseConfigured` es todo-o-nada: sin .env la app vive exactamente igual, sin nube y sin inicializar Firebase (probado).
+- **Sin .env, la sección Cuenta** explica que todo funciona sin conexión y enlaza docs/FIREBASE.md (consola paso a paso + reglas de Firestore `/users/{uid}/sessions/{id}` que aíslan a cada usuario).
+- **La cola de sincronización ES la base local** (migración v3: `sessions.syncedAt`): sesiones terminadas con syncedAt a NULL; UNA escritura por sesión (runTransaction; gana el updatedAt más reciente), reintentos en 3 momentos (login, fin de sesión, volver del segundo plano) sin bloquear jamás la UI; la sección Cuenta muestra la cola en vivo (useFocusEffect).
+- Hueco de tipos de firebase v13 en RN documentado y resuelto con augment en `src/types/firebase-auth.d.ts` (la firma oficial expuesta donde TS la ve; runtime siempre la tuvo).
+- Google Sign-In NO implementado (fuera de alcance salvo petición expresa).
+
 ## Decisiones de la Fase 6 (icono, splash y APK, 2026-12-14)
 
 - **Icono confirmado por el autor**: mancuerna 2D de perfil en blanco puro `#FFFFFF` sobre negro puro `#000000`, con barra 600×40, discos interiores 80×320 (más grandes), discos exteriores 40×200 y esquinas radio 10 — plana, sin degradados ni sombras. Los SVG fuente (`assets/icon.svg`, `assets/adaptive-icon.svg`) se commitean junto a los PNG.

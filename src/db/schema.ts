@@ -3,7 +3,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { seedLibraryIfEmpty } from '@/db/seed';
 
 export const DATABASE_NAME = 'rep.db';
-export const DATABASE_VERSION = 2;
+export const DATABASE_VERSION = 3;
 
 /**
  * Fuente de verdad local (pliego): TODA entidad de dominio lleva id UUID,
@@ -131,7 +131,14 @@ export async function initDatabase(db: SQLiteDatabase): Promise<void> {
     `);
     current = 2;
   }
-  // Escalera de migraciones futuras: if (current < 3) { …; current = 3; }
+
+  // v3 (fase 7): la cola de sincronización ES la base local — sesiones
+  // terminadas con syncedAt a NULL esperan su UNA escritura a Firestore.
+  if (current < 3) {
+    await db.execAsync('ALTER TABLE sessions ADD COLUMN syncedAt INTEGER;');
+    current = 3;
+  }
+  // Escalera de migraciones futuras: if (current < 4) { …; current = 4; }
 
   await db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION};`);
   await seedLibraryIfEmpty(db);

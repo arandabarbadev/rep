@@ -236,6 +236,8 @@ export interface SessionView {
   endedAt: number | null;
   durationSec: number | null;
   notes: string | null;
+  /** Marca de tiempo del último cambio local — decide los conflictos (pliego: gana el más reciente). */
+  updatedAt: number;
   entries: SessionEntryView[];
 }
 
@@ -267,7 +269,7 @@ function entryFromRow(row: Record<string, unknown>, sets: SetView[]): SessionEnt
 
 async function loadSessionView(
   db: SQLiteDatabase,
-  session: { id: string; routineId: string | null; startedAt: number; endedAt: number | null; durationSec: number | null; notes: string | null },
+  session: { id: string; routineId: string | null; startedAt: number; endedAt: number | null; durationSec: number | null; notes: string | null; updatedAt: number },
   routineName: string | null,
 ): Promise<SessionView> {
   const entriesRaw = await db.getAllAsync<Record<string, unknown>>(ENTRY_SELECT, session.id);
@@ -296,9 +298,9 @@ async function loadSessionView(
 export async function getActiveSession(db: SQLiteDatabase): Promise<SessionView | null> {
   const row = await db.getFirstAsync<{
     id: string; routineId: string | null; startedAt: number; endedAt: number | null;
-    durationSec: number | null; notes: string | null; routineName: string | null;
+    durationSec: number | null; notes: string | null; updatedAt: number; routineName: string | null;
   }>(
-    `SELECT s.id, s.routineId, s.startedAt, s.endedAt, s.durationSec, s.notes, r.name AS routineName
+    `SELECT s.id, s.routineId, s.startedAt, s.endedAt, s.durationSec, s.notes, s.updatedAt, r.name AS routineName
      FROM sessions s LEFT JOIN routines r ON r.id = s.routineId
      WHERE s.endedAt IS NULL AND s.deletedAt IS NULL
      ORDER BY s.startedAt DESC LIMIT 1`,
@@ -593,15 +595,36 @@ export async function getExerciseStats(
 export async function getFinishedSession(db: SQLiteDatabase, id: string): Promise<SessionView | null> {
   const row = await db.getFirstAsync<{
     id: string; routineId: string | null; startedAt: number; endedAt: number | null;
-    durationSec: number | null; notes: string | null; routineName: string | null;
+    durationSec: number | null; notes: string | null; updatedAt: number; routineName: string | null;
   }>(
-    `SELECT s.id, s.routineId, s.startedAt, s.endedAt, s.durationSec, s.notes, r.name AS routineName
+    `SELECT s.id, s.routineId, s.startedAt, s.endedAt, s.durationSec, s.notes, s.updatedAt, r.name AS routineName
      FROM sessions s LEFT JOIN routines r ON r.id = s.routineId
      WHERE s.id = ? AND s.endedAt IS NOT NULL AND s.deletedAt IS NULL`,
     id,
   );
   if (!row) return null;
   return loadSessionView(db, row, row.routineName);
+}
+
+/* ===== Sincronización (fase 7): la cola ES la base ===== */
+
+/** Sesiones terminadas esperando su escritura a Firestore (cola de reintentos). */
+export async function getUnsyncedSessions(
+  db: SQLiteDatabase,
+): Promise<{ id: string }[]> {
+  return db.getAllAsync<{ id: string }>(
+    `SELECT id FROM sessions
+     WHERE endedAt IS NOT NULL AND deletedAt IS NULL AND syncedAt IS NULL
+     ORDER BY startedAt ASC`,
+  );
+}
+
+/** Sella una sesión como sincronizada (sin tocar updatedAt: el dato no cambió). */
+export async function markSessionSynced(db: SQLiteDatabase, id: string): Promise<void> {
+  await db.runAsync(
+    'UPDATE sessions SET syncedAt = ? WHERE id = ?',
+    Date.now(), id,
+  );
 }
 
 /** Lista de sesiones terminadas para el historial. */

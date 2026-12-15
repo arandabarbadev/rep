@@ -18,6 +18,7 @@ import { TypeChip } from '@/components/type-chip';
 import { getExerciseStats, type ExerciseStats } from '@/db/repo';
 import { hapticTick } from '@/services/feedback';
 import { ensureNotificationPermission } from '@/services/rest-timer';
+import { syncPendingSessions } from '@/services/sync';
 import { fmtSec, planText, setLogHint } from '@/util/plan';
 import {
   distanceLabel,
@@ -261,6 +262,9 @@ export default function SesionScreen() {
     if (anySets) {
       await saveNotes(db, finishNotes);
       await finish(db);
+      // Una sesión terminada = su UNA escritura a Firestore (si hay cuenta);
+      // sin red queda en cola — la UI nunca espera esto (pliego).
+      void syncPendingSessions(db);
     } else {
       await discard(db);
     }

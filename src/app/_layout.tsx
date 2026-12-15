@@ -1,5 +1,5 @@
-import { useEffect, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { AppState, StyleSheet, View } from 'react-native';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -21,6 +21,8 @@ import {
 import { DATABASE_NAME, initDatabase } from '@/db/schema';
 import { configureAudioSession } from '@/services/feedback';
 import { onRestNotificationReceived } from '@/services/rest-timer';
+import { syncPendingSessions } from '@/services/sync';
+import { useAuthStore } from '@/stores/auth';
 import { useLibraryStore } from '@/stores/library';
 import { useRestStore } from '@/stores/rest';
 import { useSessionStore } from '@/stores/session';
@@ -57,6 +59,7 @@ function DbGate({ children }: { children: ReactNode }) {
   const db = useSQLiteContext();
   const settingsReady = useSettingsStore((s) => s.loaded);
   const libraryReady = useLibraryStore((s) => s.loaded);
+  const authUser = useAuthStore((s) => s.user);
 
   useEffect(() => {
     void useSettingsStore.getState().init(db);
@@ -69,6 +72,26 @@ function DbGate({ children }: { children: ReactNode }) {
     // venga; su háptica suena solo si llegó en su momento.
     return onRestNotificationReceived(() => void useRestStore.getState().resolveEnd());
   }, [db]);
+
+  // Login de Firebase (fase 7, opcional): despertar el estado de sesión y
+  // vaciar la cola al entrar y al volver del segundo plano (reintentos).
+  useEffect(() => {
+    const unsub = useAuthStore.getState().init();
+    // Primer reintento: ya hay sesión y quizá quedó cola de la última vez.
+    void syncPendingSessions(db);
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void syncPendingSessions(db);
+    });
+    return () => {
+      unsub();
+      sub.remove();
+    };
+  }, [db]);
+
+  // Al iniciar sesión con la cola ya vista: vaciarla de inmediato.
+  useEffect(() => {
+    if (authUser) void syncPendingSessions(db);
+  }, [db, authUser]);
 
   if (!settingsReady || !libraryReady) return null;
   return <>{children}</>;

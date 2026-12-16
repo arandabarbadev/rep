@@ -1,0 +1,63 @@
+name: APK
+
+# Compila el APK de Android en la nube de GitHub: expo prebuild genera el
+# proyecto nativo y gradle produce el release (el mismo gradle que usa EAS
+# Build, sin pedir cuenta de Expo). Con los secretos REP_KEYSTORE_B64 y
+# REP_KEYSTORE_PASS presentes firma con el keystore estable; sin ellos, gradle
+# cae a la firma efímera (el APK funciona, pero no actualiza sobre installs).
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Dependencias
+        run: npm ci
+
+      - name: Proyecto nativo (prebuild)
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Firma estable (si hay keystore en secretos)
+        env:
+          REP_KEYSTORE_B64: ${{ secrets.REP_KEYSTORE_B64 }}
+          REP_KEYSTORE_PASS: ${{ secrets.REP_KEYSTORE_PASS }}
+        run: |
+          if [ -n "$REP_KEYSTORE_B64" ]; then
+            echo "$REP_KEYSTORE_B64" | base64 -d > android/app/rep.keystore
+            {
+              echo ""
+              echo "MYAPP_RELEASE_STORE_FILE=rep.keystore"
+              echo "MYAPP_RELEASE_KEY_ALIAS=rep"
+              echo "MYAPP_RELEASE_STORE_PASSWORD=$REP_KEYSTORE_PASS"
+              echo "MYAPP_RELEASE_KEY_PASSWORD=$REP_KEYSTORE_PASS"
+            } >> android/gradle.properties
+            echo "Firmando con el keystore estable."
+          else
+            echo "Sin secretos de firma: APK con firma efímera (reinstalar en cada versión)."
+          fi
+          node scripts/patch-android-signing.mjs
+
+      - name: gradle assembleRelease
+        run: cd android && ./gradlew assembleRelease --no-daemon
+
+      - name: Publicar artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: rep-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error

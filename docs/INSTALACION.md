@@ -1,45 +1,42 @@
-# Instalar REP en Android — APK por EAS Build
+# Instalar REP en Android
 
-Pasos exactos para generar e instalar el APK (pliego: «Distribución con EAS Build»).
+## El camino normal: APK desde GitHub (sin cuentas ni comandos)
 
-## Requisitos
+El APK se compila solo en GitHub Actions (`build-apk.yml`): el mismo gradle
+que usa EAS Build, corriendo en la nube de GitHub. Nada que instalar en tu PC.
 
-- Node.js (el mismo con el que corres `npx expo start`).
-- Una cuenta gratuita de Expo: https://expo.dev/signup (el build corre en la nube de Expo; la cuenta gratuita incluye builds limitados por mes).
+1. Entra en **github.com/arandabarbadev/rep/actions** y espera a que el run
+   «APK» acabe en verde (o pide que se lance uno: `gh workflow run build-apk.yml`).
+2. Baja el APK del **release** publicado: la página **Releases** del repo
+   tiene cada versión con su `rep-<versión>.apk` listo para instalar.
+3. Ábrelo en el móvil (envíate el enlace, o descárgalo desde el navegador del
+   móvil con sesión de GitHub iniciada) y acepta «instalar apps desconocidas».
 
-## Pasos
+**Actualizaciones**: cada nuevo APK firma con la misma clave (secretos cifrados
+`REP_KEYSTORE_B64`/`REP_KEYSTORE_PASS` del repo), así que se instala encima del
+anterior sin desinstalar. La copia maestra de esa clave y su contraseña vive en
+`C:\Users\Usuario\rep-signing\` — **guárdala**: sin ella, una máquina nueva no
+podría firmar actualizaciones compatibles.
 
-1. **Entrar en tu cuenta de Expo** (una vez por máquina):
+## El camino EAS (alternativa, por si algún día lo prefieres)
 
-   ```
-   npx eas-cli login
-   ```
+Requiere cuenta gratuita de Expo (https://expo.dev/signup):
 
-2. **Vincular el proyecto** (una vez; escribe `extra.eas.projectId` en app.json — ese id no es secreto y se commitea):
+```
+npx eas-cli login
+npx eas-cli init
+npx eas-cli build -p android --profile apk
+```
 
-   ```
-   npx eas-cli init
-   ```
-
-3. **Lanzar el build del APK** (usa el perfil `apk` de eas.json, que fija `android.buildType: "apk"`):
-
-   ```
-   npx eas-cli build -p android --profile apk
-   ```
-
-   El build tarda unos minutos en la nube. Al terminar, la consola imprime un enlace de descarga directo al `.apk` (también hay QR).
-
-4. **Instalar en el móvil**:
-   - Opción A: abre el enlace de descarga en el móvil (o envíatelo por correo/WhatsApp), descarga el `.apk` y ábrelo; Android pedirá permitir «instalar apps desconocidas» para tu navegador — acéptalo y instala.
-   - Opción B con el móvil conectado por USB y depuración USB activada:
-
-     ```
-     adb install ruta/al/rep.apk
-     ```
+El perfil `apk` de `eas.json` fija `android.buildType: "apk"`; al terminar, la
+consola imprime el enlace de descarga. **Con los secretos de firma ya en el
+repo, EAS también puede firmar estable** añadiendo al perfil las credenciales —
+pero el camino de GitHub es el que ya funciona solo.
 
 ## Notas
 
-- **El icono y la pantalla de carga solo se ven de verdad en el APK** (o en una build): Expo Go muestra su propio icono y no replica fielmente el splash (limitación documentada de Expo).
-- `eas.json` vive en la raíz: el perfil `apk` produce el `.apk`; el formato por defecto de EAS es `.aab` (para Google Play), que no se puede instalar directamente.
-- El nombre de paquete de Android es `com.arandabarbadev.rep` (fijado en app.json para que el build no pregunte).
-- En iPhone: Expo Go o una build de desarrollo (decisión de la Fase 0); no hay APK para iOS.
+- **El icono y la pantalla de carga solo se ven de verdad en el APK**: Expo Go
+  muestra su propio icono y no replica fielmente el splash (limitación de Expo).
+- El nombre de paquete de Android es `com.arandabarbadev.rep` (fijado en app.json).
+- En iPhone: Expo Go o una build de desarrollo (decisión de la Fase 0); no hay
+  APK para iOS.

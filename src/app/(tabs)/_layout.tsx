@@ -43,7 +43,7 @@ export default function TabLayout() {
       }}
     >
       <Tabs.Screen
-        name="sesion"
+        name="index"
         options={{ tabBarLabel: ({ color, focused }) => <TabLabel color={color} focused={focused}>Sesión</TabLabel> }}
       />
       <Tabs.Screen

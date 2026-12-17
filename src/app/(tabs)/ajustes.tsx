@@ -234,7 +234,7 @@ export default function AjustesScreen() {
           Acerca de
         </Label>
         <View style={styles.about}>
-          <DataText size={13}>REP 0.7.0</DataText>
+          <DataText size={13}>REP 0.7.1</DataText>
           <DataText size={13} dim style={styles.aboutLine}>
             {`Biblioteca: ${libraryCount} ejercicios cargados.`}
           </DataText>

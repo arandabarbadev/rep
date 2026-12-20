@@ -108,6 +108,15 @@ Empieza solo con la Fase 0.
 
 ---
 
+## Decisiones de la fase de fotos (petición del autor, 2026-12-20)
+
+- **Fotos de los ejercicios añadidas a petición del autor**: la pestaña Biblioteca y el selector llevan miniatura en cada fila y el detalle lleva foto grande; las pestañas Sesión, Historial y Ajustes quedan SOLO texto — decisión del autor: «yo creo que es mejor que no haya» ahí. **Las fotos viven donde se ELIGE un ejercicio, no donde se planifica o se registra** (editor de rutina y sesión activa sin fotos).
+- **Fuente**: la carpeta de imágenes de free-exercise-db (misma licencia The Unlicense que los datos, fase 2): primera posición del movimiento, 868 de 882 ejercicios con foto; las 14 sin foto (propios, listas de combate y cardio, y 3 kettlebell que la fuente no trae) enseñan un **marco vacío honesto con la inicial** — nunca una foto falsa.
+- **Blanco y negro** (confirmado por el autor contra color): 360 px de ancho, JPEG q65, ~8 KB por foto, **~7 MB dentro del APK** — funcionan sin internet y sin descargar nada. Crédito actualizado en Acerca de: «Datos y fotografías de free-exercise-db».
+- **Miniatura cuadrada con recorte** (decisión del autor contra 3:2 sin recorte): 56×56, `cover` — el sujeto va centrado en el dataset y el bloque cuadrado es del mundo; el héroe del detalle es 3:2 y no recorta nada.
+- **Tecla de borrar del teclado numérico**: IBM Plex Mono no trae `⌫` (U+232B) y Android pintaba un tofu (el «rectángulo con X» que veía el autor); sustituida por `←` (U+2190), presente en ambas fuentes — verificado contra el cmap de los TTF. LECCIÓN: los símbolos se comprueban contra el archivo de la fuente antes de usarlos, no de memoria; la inicial del marco vacío extrae con `Array.from` porque un emoji es un par surrogate y `charAt(0)` revienta en el mismo tofu.
+- Generador: `scripts/build-photos.mjs` (regenerable; clon local de free-exercise-db como entrada, no se commitea).
+
 ## Decisiones de la Fase 0 (respuestas del autor, 2026-12-05)
 
 - Repositorio GitHub «rep»: **público**.

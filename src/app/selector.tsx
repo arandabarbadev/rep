@@ -3,6 +3,7 @@ import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 
+import { ExercisePhoto } from '@/components/exercise-photo';
 import { FacetRow } from '@/components/facet-row';
 import { DataText, Label } from '@/components/data-text';
 import { InputUnderline } from '@/components/input-underline';
@@ -101,15 +102,18 @@ export default function SelectorScreen() {
             accessibilityLabel={`Añadir ${item.name}`}
             style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
           >
-            <View style={styles.rowHead}>
-              <PlateText size={16} numberOfLines={1} style={styles.rowName}>
-                {item.name}
-              </PlateText>
-              <TypeChip type={item.type} />
+            <ExercisePhoto id={item.id} name={item.name} size={56} />
+            <View style={styles.rowBody}>
+              <View style={styles.rowHead}>
+                <PlateText size={16} numberOfLines={1} style={styles.rowName}>
+                  {item.name}
+                </PlateText>
+                <TypeChip type={item.type} />
+              </View>
+              <DataText size={11} weight="semibold" tracking={1.2} dim style={styles.rowMeta}>
+                {[item.muscleGroup, item.equipment].filter(Boolean).join(' · ') || '—'}
+              </DataText>
             </View>
-            <DataText size={11} weight="semibold" tracking={1.2} dim style={styles.rowMeta}>
-              {[item.muscleGroup, item.equipment].filter(Boolean).join(' · ') || '—'}
-            </DataText>
           </Pressable>
         )}
       />
@@ -140,11 +144,18 @@ const styles = StyleSheet.create({
   row: {
     borderTopWidth: 1,
     borderTopColor: colors.hairline,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
   rowPressed: {
     backgroundColor: colors.panel,
+  },
+  rowBody: {
+    flex: 1,
+    flexShrink: 1,
   },
   rowHead: {
     flexDirection: 'row',

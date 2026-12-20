@@ -86,8 +86,10 @@ export function NumericKeypad({ title, initial, allowDecimal, onConfirm, onCance
           accessibilityLabel="Borrar"
           style={({ pressed }) => [styles.key, pressed && styles.keyPressed]}
         >
+          {/* ← (U+2190): IBM Plex Mono no trae ⌫ (U+232B) y Android pintaría un
+              tofu (el «rectángulo con X»); la flecha existe en la fuente. */}
           <DataText size={17} weight="bold">
-            ⌫
+            ←
           </DataText>
         </Pressable>
       </View>

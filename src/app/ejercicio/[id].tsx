@@ -4,6 +4,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 
 import { DataText, Label } from '@/components/data-text';
+import { ExercisePhoto } from '@/components/exercise-photo';
 import { PlateText } from '@/components/plate-text';
 import { TypeChip } from '@/components/type-chip';
 import { useLibraryStore } from '@/stores/library';
@@ -44,6 +45,9 @@ export default function EjercicioDetalleScreen() {
               {exercise.origin === 'propio' ? 'PROPIO' : 'BIBLIOTECA'}
             </DataText>
           </View>
+        </View>
+        <View style={styles.photoBand}>
+          <ExercisePhoto id={exercise.id} name={exercise.name} hero />
         </View>
         <View>
           <InfoRow label="Grupo muscular" value={exercise.muscleGroup ?? '—'} />
@@ -97,6 +101,11 @@ const styles = StyleSheet.create({
   },
   origin: {
     marginTop: 2,
+  },
+  photoBand: {
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 16,
   },
   infoRow: {
     borderTopWidth: 1,

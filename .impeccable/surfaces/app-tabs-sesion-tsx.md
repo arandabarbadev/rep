@@ -1,11 +1,11 @@
 ---
 version: 1
 slug: "app-tabs-sesion-tsx"
-primary_target: "app/(tabs)/sesion.tsx"
+primary_target: "app/(tabs)/index.tsx"
 related_targets: ["app/(tabs)/rutinas.tsx","app/(tabs)/historial.tsx","app/(tabs)/ajustes.tsx","app/_layout.tsx"]
 ---
 
-# Surface brief · Sesión activa + shell de pestañas (app/(tabs)/sesion.tsx)
+# Surface brief · Sesión activa + shell de pestañas (app/(tabs)/index.tsx — antes sesion.tsx, renombrada en v0.7.1)
 
 ## Scope & mode
 Primera superficie de REP: la pantalla de sesión activa y el shell de pestañas (Sesión · Rutinas · Historial · Ajustes) que funda el mundo visual de TODA la app. Modo: Operate. La Fase 1 la construye (estructura, navegación y tema) con datos de muestra; la lógica real llega en las fases 2-4.

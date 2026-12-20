@@ -239,7 +239,7 @@ export default function AjustesScreen() {
             {`Biblioteca: ${libraryCount} ejercicios cargados.`}
           </DataText>
           <DataText size={13} dim style={styles.aboutLine}>
-            Datos de free-exercise-db (yuhonas), licencia The Unlicense — dominio público.
+            Datos y fotografías de free-exercise-db (yuhonas), licencia The Unlicense — dominio público.
           </DataText>
           <DataText size={13} dim style={styles.aboutLine}>
             Rutinas, sesiones e historial viven en tu móvil: todo funciona sin conexión.
